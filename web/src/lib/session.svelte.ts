@@ -33,6 +33,12 @@ export class SessionStore {
 		this.locked = true;
 	}
 
+	/** Ends this browser's session, which leads to the login screen. */
+	async logout(api: Pick<Api, 'logout'>) {
+		await api.logout().catch(() => {});
+		this.unauthorized();
+	}
+
 	loggedIn() {
 		this.locked = false;
 	}

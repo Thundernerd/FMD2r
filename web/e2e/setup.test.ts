@@ -267,7 +267,9 @@ async function toPassword(page: Page) {
 	await expect(page.getByRole('heading', { level: 2, name: 'Password' })).toBeVisible();
 }
 
-test('an open server can set a password during setup without logging out', async ({ page }) => {
+test('an open server can set a password during setup without logging out', async ({
+	page
+}, info) => {
 	await freshInstall(page);
 	await openServer(page);
 	await page.goto('/');
@@ -283,6 +285,7 @@ test('an open server can set a password during setup without logging out', async
 	await expect(page.getByRole('heading', { level: 1, name: 'Library' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Log in' })).toHaveCount(0);
 	await expect(banner(page)).toHaveCount(0);
+	if (info.project.name === 'phone') await page.getByRole('link', { name: 'Settings' }).click();
 	await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
 });
 

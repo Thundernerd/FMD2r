@@ -6,7 +6,7 @@
 	let { api }: { api: Api } = $props();
 
 	const PLACEHOLDER = 'Paste a manga URL';
-	/** Where the whole one doesn't fit, as on a small phone with a Log out button or larger text. */
+	/** Where the whole one doesn't fit, as on a small phone with a larger text size. */
 	const SHORT_PLACEHOLDER = 'Paste URL';
 
 	let url = $state('');

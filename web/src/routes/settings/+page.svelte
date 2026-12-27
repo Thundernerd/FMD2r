@@ -347,7 +347,12 @@
 <svelte:window onbeforeunload={onBeforeUnload} />
 
 <div class="page settings">
-	<h1>Settings</h1>
+	<div class="title-row">
+		<h1>Settings</h1>
+		{#if session.required}
+			<button class="btn logout" type="button" onclick={() => session.logout(api)}>Log out</button>
+		{/if}
+	</div>
 
 	{#if loadError}
 		<p class="error" role="alert">{loadError}</p>
@@ -514,6 +519,20 @@
 	.settings {
 		padding-bottom: 80px;
 	}
+	.title-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-2);
+	}
+	.title-row h1 {
+		font-size: var(--fs-h1);
+		letter-spacing: -0.02em;
+	}
+	/* On a desktop it is in the top bar. */
+	.logout {
+		display: none;
+	}
 	.layout {
 		display: flex;
 		gap: var(--sp-5);
@@ -619,6 +638,9 @@
 
 	/* Phones: the table of contents collapses to a dropdown that stays at the top. */
 	@media (max-width: 860px) {
+		.logout {
+			display: inline-flex;
+		}
 		.layout {
 			flex-direction: column;
 			align-items: stretch;

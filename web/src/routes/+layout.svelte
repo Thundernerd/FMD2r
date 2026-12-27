@@ -55,11 +55,6 @@
 	const showDock = $derived(
 		!['/queue', '/settings'].includes(page.url.pathname) && events.queue.active.length > 0
 	);
-
-	async function logout() {
-		await api.logout().catch(() => {});
-		session.unauthorized();
-	}
 </script>
 
 {#if session.locked}
@@ -77,7 +72,9 @@
 			<AddByUrl {api} />
 			<InboxPopover {api} store={events} />
 			{#if session.required}
-				<button class="btn ghost sm" type="button" onclick={logout}>Log out</button>
+				<button class="btn ghost sm logout" type="button" onclick={() => session.logout(api)}
+					>Log out</button
+				>
 			{/if}
 		</TopNav>
 		<main>
@@ -97,6 +94,12 @@
 	}
 	.app.with-dock {
 		padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 90px);
+	}
+	/* Phones have it on the Settings page, which leaves the top bar's room to the URL field. */
+	@media (max-width: 860px) {
+		.logout {
+			display: none;
+		}
 	}
 	@media (min-width: 861px) {
 		.app {

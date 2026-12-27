@@ -68,22 +68,33 @@ for (const width of [360, 375]) {
 	});
 }
 
-test('the inbox stays on screen beside the Log out button', async ({ page }, info) => {
+for (const width of [360, 375]) {
+	test(`with a password set the URL field still fits at ${width}px`, async ({ page }, info) => {
+		test.skip(info.project.name !== 'phone', 'only a phone is this narrow');
+		await page.setViewportSize({ width, height: 740 });
+		await page.addInitScript(() => sessionStorage.setItem('fmd2r.mock.password', 'hunter2'));
+		await page.goto('/');
+		const login = page.getByRole('form', { name: 'Log in' });
+		await login.getByLabel('Password').fill('hunter2');
+		await login.getByRole('button', { name: 'Log in' }).click();
+		await expect(page.getByPlaceholder('Paste a manga URL')).toBeVisible();
+		await page.locator('header .badge').evaluate((badge) => (badge.textContent = '42'));
+		expect(await cutOff(page)).toEqual([]);
+		await expectOneLineBar(page);
+
+		await page.getByRole('button', { name: /^Inbox/ }).click();
+		await expect(page.getByRole('dialog', { name: 'Inbox' })).toBeInViewport({ ratio: 1 });
+	});
+}
+
+test('at the largest text size the URL field has a shorter placeholder', async ({ page }, info) => {
 	test.skip(info.project.name !== 'phone', 'only a phone is this narrow');
 	await page.setViewportSize({ width: 360, height: 740 });
-	await page.addInitScript(() => sessionStorage.setItem('fmd2r.mock.password', 'hunter2'));
 	await page.goto('/');
-	const login = page.getByRole('form', { name: 'Log in' });
-	await login.getByLabel('Password').fill('hunter2');
-	await login.getByRole('button', { name: 'Log in' }).click();
-	await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+	await expect(page.getByPlaceholder('Paste a manga URL')).toBeVisible();
+	await page.evaluate(() => document.documentElement.style.setProperty('--text-scale', '1.3'));
 	await expect(urlField(page)).toHaveAttribute('placeholder', 'Paste URL');
-	await page.locator('header .badge').evaluate((badge) => (badge.textContent = '42'));
-	expect(await cutOff(page)).toEqual([]);
-	await expectOneLineBar(page);
-
-	await page.getByRole('button', { name: /^Inbox/ }).click();
-	await expect(page.getByRole('dialog', { name: 'Inbox' })).toBeInViewport({ ratio: 1 });
+	await expect.poll(() => cutOff(page)).toEqual([]);
 });
 
 test('the Add button is inside the URL field, on a phone only once it has text', async ({
