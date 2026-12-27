@@ -83,10 +83,22 @@
 	img.cover.loaded {
 		opacity: 1;
 	}
+	/* A gradient that uses an unset tone is invalid, so `var()` goes on to its fallback: the gradient of
+	   both tones, of the only one set, or else the plain tile. */
 	.cover.blank {
-		background: light-dark(
-			hsl(var(--h) var(--cover-tone-top)),
-			hsl(var(--h) var(--cover-tone-bottom))
+		--top: hsl(var(--h) var(--cover-tone-top));
+		--bottom: hsl(calc(var(--h) + 40) var(--cover-tone-bottom));
+		--both: linear-gradient(160deg, var(--top), var(--bottom));
+		--top-only: linear-gradient(
+			160deg,
+			var(--top),
+			hsl(calc(var(--h) + 40) var(--cover-other-bottom))
 		);
+		--bottom-only: linear-gradient(160deg, hsl(var(--h) var(--cover-other-top)), var(--bottom));
+		--plain: light-dark(
+			hsl(var(--h) var(--cover-plain-light)),
+			hsl(var(--h) var(--cover-plain-dark))
+		);
+		background: var(--both, var(--top-only, var(--bottom-only, var(--plain))));
 	}
 </style>

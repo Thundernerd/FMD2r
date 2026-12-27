@@ -46,10 +46,18 @@
 	 * them. */
 	--on-cover: light-dark(#ffffff, #ffffff);
 	--on-cover-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4));
-	/* A missing cover in a grid is a plain tile in the series' own hue (`--h`), at these saturations
-	 * and lightnesses: the first in light mode, the second in dark. */
-	--cover-tone-top: 18% 74%;
-	--cover-tone-bottom: 14% 30%;
+	/* A missing cover in a grid is a plain tile in the series' own hue (`--h`). Setting either of these
+	 * to a saturation and lightness, such as `45% 52%`, makes it a gradient in both modes: from the hue
+	 * at the top tone to the hue + 40 at the bottom one. */
+	--cover-tone-top: initial;
+	--cover-tone-bottom: initial;
+	/* Internal, for CoverThumb.svelte: the plain tile's tone in each mode, and the tones of the
+	 * gradient's other end when only one is set. */
+	--cover-plain-light: 18% 74%;
+	--cover-plain-dark: 14% 30%;
+	--cover-other-top: 45% 52%;
+	--cover-other-bottom: 50% 28%;
+	/* The stand-in for a missing cover elsewhere: a whole background. */
 	--cover-placeholder: light-dark(#b4c3c7, #42504f);
 
 	/* Typography. Every font size scales with `--text-scale`, the text size setting (appearance.ts). */

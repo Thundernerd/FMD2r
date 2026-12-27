@@ -34,6 +34,14 @@ const NAMES = `
 	.trim()
 	.split(/\s+/);
 
+/** Tokens for the app's own use, which may change. */
+const INTERNAL = [
+	'--cover-plain-light',
+	'--cover-plain-dark',
+	'--cover-other-top',
+	'--cover-other-bottom'
+];
+
 /** Tokens kept for the files that set them, though nothing in the app uses them now. */
 const UNUSED = ['--on-cover', '--on-cover-shadow'];
 
@@ -73,12 +81,12 @@ describe('style tokens', () => {
 	it('keep their names', () => {
 		const root = css(TOKENS).replace(/\/\*[\s\S]*?\*\//g, '');
 		const defined = new Set([...root.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
-		expect([...defined].sort()).toEqual([...NAMES].sort());
+		expect([...defined].sort()).toEqual([...NAMES, ...INTERNAL].sort());
 	});
 
 	it('all have an effect', () => {
 		const text = [TOKENS, ...files].map((file) => readFileSync(join(SRC, file), 'utf8')).join('\n');
 		const used = new Set([...text.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
-		expect(NAMES.filter((name) => !used.has(name))).toEqual(UNUSED);
+		expect([...NAMES, ...INTERNAL].filter((name) => !used.has(name))).toEqual(UNUSED);
 	});
 });

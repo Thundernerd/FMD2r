@@ -291,10 +291,10 @@ const SERIES: Record<
 		authors: 'Yuto Suzuki',
 		artists: 'Yuto Suzuki',
 		genres: ['Action', 'Comedy', 'Shounen'],
-		status: 'ongoing',
+		status: 'unknown',
 		summary: 'A retired hitman runs a corner shop, and his past keeps walking in.',
 		summary_from_mangabaka: false,
-		// Not matched on MangaBaka, so it has no format or year.
+		// Not matched on MangaBaka, so it has no format, year or known status.
 		format: null,
 		year: null,
 		cover_url: `/api/covers?${new URLSearchParams({ module: 'mangadex', url: 'https://mangadex.test/sakamoto-days.jpg' })}`,
