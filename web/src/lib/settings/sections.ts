@@ -54,8 +54,8 @@ const select = (path: string, label: string, choices: Choice[], help?: string): 
 
 /** No upper bound beyond what the server's `u32` holds. */
 const U32_MAX = 4_294_967_295;
-const RENAME_TOKENS =
-	'Tokens: %MANGA% %CHAPTER% %NUMBERING% %WEBSITE% %AUTHOR% %ARTIST% %FILENAME%.';
+/** What the names of folders and pages can hold (`saveto.*_rename`). */
+export const RENAME_TOKENS = '%MANGA% %CHAPTER% %NUMBERING% %WEBSITE% %AUTHOR% %ARTIST% %FILENAME%';
 
 /** A way to save chapters (`output.format`), with what it suits, as the setup wizard shows it. */
 export interface OutputFormatChoice extends Choice {
@@ -82,6 +82,14 @@ export const OUTPUT_FORMATS: OutputFormatChoice[] = [
 	},
 	{ value: 'pdf', label: 'PDF', description: 'For anything that opens PDFs.' },
 	{ value: 'epub', label: 'EPUB', description: 'For e-readers.' }
+];
+
+/** The table of contents' headings, with the ids of the sections under each. */
+export const SECTION_GROUPS: { title: string; ids: string[] }[] = [
+	{ title: 'App', ids: ['general', 'appearance', 'notifications', 'server', 'logs'] },
+	{ title: 'Library', ids: ['favorites', 'update_lists', 'metadata', 'covers'] },
+	{ title: 'Downloads', ids: ['saveto', 'output', 'images', 'connections', 'comic_server'] },
+	{ title: 'Websites', ids: ['websites', 'modules', 'accounts', 'module_updater', 'xpath'] }
 ];
 
 /** Settings the Settings page edits in a section of their own rather than as a field. */
@@ -265,7 +273,7 @@ export const SETTINGS_SECTIONS: Section[] = [
 				'Times a failed download is restarted.'
 			),
 			checkbox('connections.always_start_from_failed_chapters', 'Restart from the failed chapters'),
-			number('connections.max_favorite_threads', 'Favorite check threads', 1, 32),
+			number('connections.max_favorite_threads', 'Library check threads', 1, 32),
 			number('connections.max_update_list_threads', 'List update threads', 1, 32),
 			number('connections.timeout_secs', 'Connection timeout (seconds)', 1, 300),
 			number(
@@ -312,10 +320,10 @@ export const SETTINGS_SECTIONS: Section[] = [
 		title: 'Save to',
 		fields: [
 			checkbox('saveto.generate_manga_folder', 'Create a folder per manga'),
-			text('saveto.manga_rename', 'Manga folder name', RENAME_TOKENS),
+			text('saveto.manga_rename', 'Manga folder name'),
 			checkbox('saveto.generate_chapter_folder', 'Create a folder per chapter'),
-			text('saveto.chapter_rename', 'Chapter name', RENAME_TOKENS),
-			text('saveto.filename_rename', 'Page file name', RENAME_TOKENS),
+			text('saveto.chapter_rename', 'Chapter name'),
+			text('saveto.filename_rename', 'Page file name'),
 			checkbox('saveto.remove_manga_name_from_chapter', 'Remove the manga name from chapter names'),
 			checkbox('saveto.replace_unicode', 'Replace non-ASCII characters'),
 			text('saveto.replace_unicode_with', 'Replace them with'),
@@ -415,13 +423,13 @@ export const SETTINGS_SECTIONS: Section[] = [
 	},
 	{
 		id: 'favorites',
-		title: 'Favorites',
+		title: 'Library checks',
 		fields: [
 			checkbox('favorites.check_at_startup', 'Check for new chapters at startup'),
 			checkbox('favorites.check_on_interval', 'Check for new chapters periodically'),
 			number('favorites.check_interval_minutes', 'Check every (minutes)', 1, 1440),
 			checkbox('favorites.auto_download', 'Download new chapters automatically'),
-			checkbox('favorites.remove_completed', 'Remove completed manga')
+			checkbox('favorites.remove_completed', 'Remove completed series')
 		]
 	},
 	{

@@ -22,14 +22,10 @@
 </script>
 
 <p>
-	A local copy of <a href="https://mangabaka.org" target="_blank" rel="noreferrer">MangaBaka</a>’s
-	database gives Discover covers, format and status filters, and richer series details.
+	<a href="https://mangabaka.org" target="_blank" rel="noreferrer">MangaBaka</a>’s database gives
+	Discover covers, format and status filters, and richer series details.
 </p>
-<p>
-	The download is about 390 MB. No title is sent to MangaBaka: the titles are matched on this
-	server, and only the download reaches MangaBaka.
-</p>
-<p class="small muted">You can add or remove it later in Settings → MangaBaka database.</p>
+<p>The download is about 390 MB. Titles are matched on this server: none is sent to MangaBaka.</p>
 
 {#if mangabaka.unavailable !== null}
 	<p class="bad small" role="alert">
@@ -38,7 +34,7 @@
 	</p>
 {:else if mangabaka.running}
 	<MangaBakaProgress download={mangabaka} />
-	<p class="small muted">It downloads in the background; you can go on.</p>
+	<p class="small muted">You can go on while it downloads.</p>
 {:else if mangabaka.status?.downloaded}
 	<p>It is downloaded already.</p>
 {:else}

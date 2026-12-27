@@ -21,6 +21,8 @@
 	} = $props();
 
 	let search = $state('');
+	/** From this many websites the select gets long enough to search. */
+	const MANY = 12;
 
 	const repeated = $derived(repeatedNames(modules));
 	const label = (m: ModuleSummary) => moduleLabel(m, repeated);
@@ -45,13 +47,15 @@
 		<label class="label" for="website">Website</label>
 		<a class="small" href="/settings#section-websites">Manage websites</a>
 	</div>
-	<input
-		class="input"
-		type="search"
-		placeholder="Search websites"
-		aria-label="Search websites"
-		bind:value={search}
-	/>
+	{#if websites.length >= MANY || search}
+		<input
+			class="input"
+			type="search"
+			placeholder="Search websites"
+			aria-label="Search websites"
+			bind:value={search}
+		/>
+	{/if}
 	<select id="website" class="input" bind:value={selected}>
 		<option value="">All websites</option>
 		{#each groups as group (group.category)}
@@ -72,7 +76,7 @@
 	.picker {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
+		gap: var(--sp-1);
 	}
 	.head {
 		display: flex;

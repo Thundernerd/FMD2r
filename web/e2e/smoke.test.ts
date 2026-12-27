@@ -62,7 +62,7 @@ test('add by URL reports a URL no module handles', async ({ page }) => {
 	await page.getByRole('textbox', { name: 'Manga URL' }).fill('https://example.com/nothing');
 	await page.getByRole('button', { name: 'Add' }).click();
 
-	await expect(page.getByRole('alert')).toContainText('No module');
+	await expect(page.getByRole('alert')).toContainText('doesn’t support this website');
 	await expect(page).toHaveURL('/');
 });
 
@@ -76,5 +76,5 @@ test('inbox can be marked read and cleared', async ({ page }) => {
 	await expect(bell.locator('.badge')).toHaveCount(0);
 	await popover.getByRole('button', { name: 'Clear read' }).click();
 
-	await expect(popover).toContainText('Nothing needs you.');
+	await expect(popover).toContainText('show up here');
 });

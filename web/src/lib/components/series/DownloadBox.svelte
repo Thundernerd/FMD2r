@@ -114,7 +114,7 @@
 		{:else}
 			<b class="num">{count} {noun} selected</b>
 			{#if seen}
-				<span class="small muted">· {seen} seen before</span>
+				<span class="muted num">({seen} seen before)</span>
 			{/if}
 		{/if}
 	</p>
@@ -129,7 +129,7 @@
 		<div class="field">
 			<span class="label">Format</span>
 			<span class="format">
-				<b>{format ? FORMATS[format] : '…'}</b>
+				{format ? FORMATS[format] : '…'}
 				<a class="small" href="/settings#section-output">Change</a>
 			</span>
 		</div>
@@ -154,11 +154,7 @@
 	.box {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		padding: 12px 14px;
+		gap: var(--sp-3);
 	}
 	.summary {
 		margin: 0;
@@ -177,7 +173,6 @@
 		display: flex;
 		gap: var(--sp-2);
 		align-items: baseline;
-		padding: 7px 0;
 	}
 	.folder {
 		word-break: break-all;
@@ -189,6 +184,10 @@
 	.actions {
 		display: flex;
 		gap: var(--sp-2);
+	}
+	/* Stays in the page to announce what was queued, taking no room until then. */
+	[role='status']:empty {
+		margin-top: calc(-1 * var(--sp-3));
 	}
 	.error {
 		margin: 0;

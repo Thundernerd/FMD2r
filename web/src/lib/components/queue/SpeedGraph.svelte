@@ -28,7 +28,9 @@
 	aria-label={label}
 	aria-hidden={label ? undefined : 'true'}
 >
-	{#if shown.length > 1}
+	{#if shown.length === 1}
+		<path class="graph-point" d="M99 {points.split(',')[1]}h0.01" />
+	{:else if shown.length > 1}
 		<polygon class="graph-fill" points="{xOf(0)},40 {points} 100,40" />
 		<polyline class="graph-line" {points} />
 	{/if}
@@ -42,6 +44,12 @@
 	}
 	.graph-fill {
 		fill: var(--accent-soft);
+	}
+	.graph-point {
+		stroke: var(--accent);
+		stroke-width: 4;
+		stroke-linecap: square;
+		vector-effect: non-scaling-stroke;
 	}
 	.graph-line {
 		fill: none;

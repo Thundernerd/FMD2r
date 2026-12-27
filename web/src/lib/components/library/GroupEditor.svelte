@@ -112,9 +112,8 @@
 	{:else}
 		{#if groups.length === 0}
 			<p class="muted">
-				No groups yet. Add one, then put series in it from their series pages or by selecting them
-				in the Library, or let it collect the series without a group by tag or format. The Library
-				shows each group as a section you can fold away.
+				A group is a section in the Library. Put series in it by hand, or let it collect them by tag
+				or format.
 			</p>
 		{/if}
 		<ul aria-label="Groups">
@@ -154,10 +153,10 @@
 					{:else}
 						<div class="row">
 							<span class="name grow"
-								>{group.name} · <span class="num">{count(group.id)}</span>{group.rule
-									? ` · ${describeRule(group.rule)}`
-									: ''}</span
-							>
+								>{group.name}
+								<span class="small muted num">{count(group.id)} series</span>
+								{#if group.rule}<span class="small muted">{describeRule(group.rule)}</span>{/if}
+							</span>
 							<button
 								class="btn sm ghost"
 								type="button"
@@ -203,7 +202,7 @@
 				bind:value={adding.name}
 			/>
 			<GroupRuleFields bind:kind={adding.kind} bind:tag={adding.tag} bind:format={adding.format} />
-			<button class="btn sm" type="submit" disabled={busy || !adding.name.trim()}>Add</button>
+			<button class="btn" type="submit" disabled={busy || !adding.name.trim()}>Add</button>
 		</form>
 	{/if}
 </div>

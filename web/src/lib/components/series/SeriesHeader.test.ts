@@ -58,7 +58,7 @@ describe('SeriesHeader', () => {
 			d.querySelector('dt')?.textContent,
 			d.querySelector('dd')?.textContent
 		]);
-		expect(facts).toContainEqual(['Chapters', '3 · 2 seen']);
+		expect(facts).toContainEqual(['Chapters', '3 (2 seen)']);
 	});
 
 	it("marks MangaBaka's description and shows its format and year", () => {
@@ -208,7 +208,7 @@ describe('SeriesHeader', () => {
 	it('offers to change or undo a match made by hand', () => {
 		const control = matchControl(seriesInfo({ mangabaka_match: 'manual', mangabaka: REBORN_RICH }));
 
-		expect(control.text).toContain('matched by hand');
+		expect(control.text).toContain('by hand');
 		expect(control.buttons).toEqual(['Change…', 'Undo']);
 	});
 
@@ -389,9 +389,7 @@ describe('SeriesHeader', () => {
 
 		await vi.waitFor(() => expect(button('Resume checking')).toBeDefined());
 		expect(patches).toEqual([[7, { enabled: false }]]);
-		expect(document.body.textContent).toContain(
-			'Paused: not checked for new chapters, so nothing new downloads.'
-		);
+		expect(document.body.textContent).toContain('In library, checking paused');
 	});
 
 	it("can't check a paused series for missing chapters", async () => {

@@ -5,13 +5,16 @@
 	let {
 		genres,
 		states = $bindable(),
-		label = 'Genres'
+		label = 'Genres',
+		heading = true
 	}: {
 		/** The genres of the titles the search matches, with their counts. */
 		genres: FacetValue[];
 		states: Record<string, Tri>;
 		/** What the chips are called: Discover's genres, the Library's tags. */
 		label?: string;
+		/** Whether the label shows above the chips. */
+		heading?: boolean;
 	} = $props();
 
 	/** The facet genres, plus chosen genres the current facets no longer hold. */
@@ -22,6 +25,13 @@
 			.map((value) => ({ value, count: 0 }))
 	]);
 	const active = $derived(Object.values(states).some((s) => s !== 'ignore'));
+
+	/** Chips shown before "Show more"; chosen ones always show. */
+	const FEW = 20;
+	let all = $state(false);
+	const shown = $derived(
+		all ? chips : chips.filter((c, i) => i < FEW || (states[c.value] ?? 'ignore') !== 'ignore')
+	);
 
 	const LABEL: Record<Tri, string> = {
 		ignore: 'ignored',
@@ -37,28 +47,32 @@
 </script>
 
 <div class="genres">
-	<div class="head">
+	{#if heading}
 		<span class="label">{label}</span>
-		<span class="small muted hint">click to include, again to exclude</span>
-		{#if active}
-			<button class="btn ghost sm" type="button" onclick={() => (states = {})}>Clear</button>
-		{/if}
-	</div>
+	{/if}
 	{#if chips.length}
 		<div class="chips" role="group" aria-label={label}>
-			{#each chips as genre (genre.value)}
+			{#each shown as genre (genre.value)}
 				{@const state = states[genre.value] ?? 'ignore'}
 				<button
 					class="tri {state}"
 					type="button"
 					aria-label="{genre.value}: {LABEL[state]}"
-					title="Click: include → exclude → ignore"
+					title="Click to include, again to exclude, again to ignore"
 					onclick={() => toggle(genre.value)}
 				>
 					{#if state === 'include'}+{:else if state === 'exclude'}−{/if}{genre.value}
 					<span class="count num">{genre.count}</span>
 				</button>
 			{/each}
+			{#if shown.length < chips.length}
+				<button class="btn ghost sm" type="button" onclick={() => (all = true)}>Show more</button>
+			{/if}
+			{#if active}
+				<button class="btn ghost sm" type="button" onclick={() => (states = {})}
+					>Clear {label.toLowerCase()}</button
+				>
+			{/if}
 		</div>
 	{:else}
 		<p class="small muted">No {label.toLowerCase()} listed.</p>
@@ -71,32 +85,24 @@
 		flex-direction: column;
 		gap: var(--sp-2);
 	}
-	.head {
-		display: flex;
-		align-items: baseline;
-		gap: var(--sp-2);
-		flex-wrap: wrap;
-	}
-	.hint {
-		flex: 1;
-	}
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 5px;
+		align-items: center;
+		gap: 6px;
 	}
 	.tri {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sp-1);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-pill);
-		padding: 1px 9px;
+		padding: 2px 9px;
 		font-size: var(--fs-sm);
-		background: var(--surface);
+		background: color-mix(in srgb, var(--fg) 7%, transparent);
 	}
 	.tri:hover {
-		border-color: var(--accent);
+		background: color-mix(in srgb, var(--fg) 12%, transparent);
 	}
 	.tri.include {
 		background: var(--ok-soft);

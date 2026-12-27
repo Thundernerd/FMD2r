@@ -52,7 +52,6 @@
 	]);
 </script>
 
-<p>FMD2r is ready. This is what you chose:</p>
 <dl class="summary">
 	{#each choices as choice (choice.label)}
 		<div class="row">
@@ -67,14 +66,14 @@
 					onclick={(e) => {
 						e.preventDefault();
 						finish(choice.href);
-					}}>Change in Settings</a
+					}}>Change</a
 				>
 			</dd>
 		</div>
 	{/each}
 </dl>
 <p>
-	Each website's list still has to be fetched before Discover shows its series: pick the website in
+	Discover shows a website's series once it has its list. To get one, pick the website in
 	<!-- Finishes first, like the links above. -->
 	<a
 		href="/discover"
@@ -83,9 +82,8 @@
 			finish('/discover');
 		}}>Discover</a
 	>
-	and press “Get ready-made list”, or “Update list” to build it from the website.
+	and press “Get ready-made list”, or “Update list” if there is none.
 </p>
-<p class="small muted">Finish opens your library.</p>
 
 <style>
 	p {
@@ -94,15 +92,13 @@
 	.summary {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
+		gap: var(--sp-3);
 		margin: 0;
 	}
 	.row {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--sp-1) var(--sp-3);
-		padding: var(--sp-2) 0;
-		border-bottom: 1px solid var(--line);
 	}
 	dt {
 		flex: 0 0 180px;

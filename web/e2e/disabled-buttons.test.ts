@@ -64,6 +64,7 @@ test('the FMD2 import flow greys out Check and Import before a check', async ({
 	page
 }, testInfo) => {
 	await page.goto('/');
+	await page.getByRole('button', { name: 'More' }).click();
 	await page.getByRole('button', { name: 'Import from FMD2' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Import from FMD2' });
 	const check = dialog.getByRole('button', { name: 'Check' });

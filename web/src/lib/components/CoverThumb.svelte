@@ -41,7 +41,7 @@
 
 <span class="frame" use:onScreen>
 	{#if !loaded}
-		<span class="cover blank" style:--h={hue(title)} aria-hidden="true">{title}</span>
+		<span class="cover blank" style:--h={hue(title)} aria-hidden="true"></span>
 	{/if}
 	{#if showImage}
 		<img
@@ -61,7 +61,7 @@
 		display: block;
 		width: 100%;
 		aspect-ratio: 5 / 7;
-		border-radius: 4px;
+		border-radius: var(--r);
 		overflow: hidden;
 	}
 	:global(a:hover) .frame {
@@ -84,17 +84,9 @@
 		opacity: 1;
 	}
 	.cover.blank {
-		display: flex;
-		align-items: flex-end;
-		box-sizing: border-box;
-		padding: 6px;
-		color: var(--on-cover);
-		font: 700 var(--fs-ui)/1.1 var(--f-display);
-		background: linear-gradient(
-			160deg,
+		background: light-dark(
 			hsl(var(--h) var(--cover-tone-top)),
-			hsl(calc(var(--h) + 40) var(--cover-tone-bottom))
+			hsl(var(--h) var(--cover-tone-bottom))
 		);
-		text-shadow: var(--on-cover-shadow);
 	}
 </style>

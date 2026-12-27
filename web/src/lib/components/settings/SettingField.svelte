@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Help from '#lib/components/Help.svelte';
 	import type { Draft, Json } from '#lib/settings/draft.svelte.ts';
 	import { choicesOf, secretFlag, type Field } from '#lib/settings/fields.ts';
 
@@ -108,22 +109,31 @@
 	}
 </script>
 
+<!-- Beside the label: what the setting means, and whether its change is unsaved. -->
+{#snippet marks()}
+	{#if field.help}<Help id="{id}-help" text={field.help} />{/if}
+	{#if dirty}<span class="unsaved" title="Unsaved change"></span>{/if}
+{/snippet}
+
 <div class="field" class:dirty class:invalid={!!error} data-path={field.path}>
 	{#if field.control.kind === 'checkbox'}
-		<label class="check" for={id}>
-			<input
-				{id}
-				type="checkbox"
-				checked={value === true}
-				aria-invalid={error ? true : undefined}
-				aria-describedby={describedBy}
-				onchange={(e) => draft.set(field.path, e.currentTarget.checked)}
-			/>
-			<span>{field.label}</span>
-		</label>
+		<div class="caption">
+			<label class="check" for={id}>
+				<input
+					{id}
+					type="checkbox"
+					checked={value === true}
+					aria-invalid={error ? true : undefined}
+					aria-describedby={describedBy}
+					onchange={(e) => draft.set(field.path, e.currentTarget.checked)}
+				/>
+				<span>{field.label}</span>
+			</label>
+			{@render marks()}
+		</div>
 	{:else if field.control.kind === 'checklist'}
 		<fieldset {id} class="checklist" aria-describedby={describedBy}>
-			<legend class="caption">{field.label}</legend>
+			<legend>{field.label}</legend>
 			{#each field.control.choices as choice, i (choice.value)}
 				<label class="check" for="{id}-{i}">
 					<input
@@ -139,7 +149,7 @@
 	{:else if field.control.kind === 'swatches' || field.control.kind === 'themes'}
 		{@const kind = field.control.kind}
 		{@const checked = field.control.choices.findIndex((c) => c.value === value)}
-		<span class="caption" id="{id}-label">{field.label}</span>
+		<div class="caption"><span id="{id}-label">{field.label}</span>{@render marks()}</div>
 		<div
 			{id}
 			class={kind}
@@ -189,7 +199,7 @@
 			<p class="locked small muted" id="{id}-locked">{lockNote}</p>
 		{/if}
 	{:else}
-		<label class="caption" for={id}>{field.label}</label>
+		<div class="caption"><label for={id}>{field.label}</label>{@render marks()}</div>
 		{#if field.control.kind === 'text'}
 			<input
 				{id}
@@ -251,9 +261,6 @@
 			</select>
 		{/if}
 	{/if}
-	{#if field.help}
-		<p id="{id}-help" class="help small muted">{field.help}</p>
-	{/if}
 	{#if overridden}
 		<p id="{id}-overridden" class="overridden small">
 			Overridden by the command line or environment; this value applies without it.
@@ -269,17 +276,23 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-1);
-		padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
-		border-left: 2px solid transparent;
-	}
-	.field.dirty {
-		border-left-color: var(--accent);
-	}
-	.field.invalid {
-		border-left-color: var(--bad);
+		padding: var(--sp-2) 0;
 	}
 	.caption {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-2);
+	}
+	.caption,
+	.checklist legend {
 		font-weight: 500;
+	}
+	.unsaved {
+		flex: none;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--accent);
 	}
 	.check {
 		display: flex;
@@ -291,9 +304,9 @@
 		max-width: 480px;
 	}
 	.checklist {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-1);
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: var(--sp-1) var(--sp-4);
 		border: 0;
 		margin: 0;
 		padding: 0;
@@ -307,9 +320,13 @@
 		font-weight: 400;
 	}
 	.secret {
+		max-width: 480px;
 		display: flex;
 		align-items: center;
 		gap: var(--sp-2);
+	}
+	.secret .input {
+		flex: 1;
 	}
 	.swatches {
 		display: flex;
@@ -400,9 +417,6 @@
 	}
 	.invalid .input {
 		border-color: var(--bad);
-	}
-	.help {
-		margin: 0;
 	}
 	.overridden {
 		margin: 0;

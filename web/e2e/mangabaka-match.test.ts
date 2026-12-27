@@ -24,7 +24,7 @@ test('an unmatched series is matched to a MangaBaka series found by title', asyn
 		'href',
 		'https://mangabaka.org/9314'
 	);
-	await expect(match).toContainText('matched by hand');
+	await expect(match).toContainText('by hand');
 
 	await match.getByRole('button', { name: 'Undo' }).click();
 	await expect(match).toContainText('Not matched on MangaBaka');

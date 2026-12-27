@@ -3,7 +3,7 @@ import { USERDATA_ZIP } from './userdata.ts';
 
 test('the library shows its favorites as a cover grid that chips filter', async ({ page }) => {
 	await page.goto('/');
-	const grid = page.getByRole('list', { name: 'Favorites' });
+	const grid = page.getByRole('list', { name: 'Series' });
 	const cards = grid.getByRole('link');
 	await expect(cards).toHaveCount(8);
 	await expect(cards.filter({ hasText: 'Frieren' })).toContainText('+4');
@@ -19,10 +19,7 @@ test('the library shows its favorites as a cover grid that chips filter', async 
 	await expect(cards.first()).toContainText('Vinland Saga');
 
 	await show.getByRole('button', { name: /^All/ }).click();
-	await page
-		.getByRole('group', { name: 'Website' })
-		.getByRole('button', { name: /^ComicK/ })
-		.click();
+	await page.getByRole('combobox', { name: 'Website' }).selectOption({ label: 'ComicK' });
 	await expect(cards).toHaveCount(2);
 
 	await page.getByRole('searchbox', { name: 'Search the library' }).fill('blue');
@@ -33,9 +30,10 @@ test('the library shows its favorites as a cover grid that chips filter', async 
 
 test('the library filters by tag and format, with counts', async ({ page }) => {
 	await page.goto('/');
-	const cards = page.getByRole('list', { name: 'Favorites' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
 	await expect(cards).toHaveCount(8);
 
+	await page.getByRole('button', { name: 'Filter by tag' }).click();
 	const tags = page.getByRole('group', { name: 'Tags' });
 	const action = tags.getByRole('button', { name: 'Action: ignored' });
 	await expect(action.locator('.count')).toHaveText('2');
@@ -51,27 +49,26 @@ test('the library filters by tag and format, with counts', async ({ page }) => {
 	await expect(cards.first()).toContainText('Omniscient Reader');
 
 	// A second click excludes the tag.
-	await format.selectOption({ label: 'Any' });
+	await format.selectOption({ label: 'Any format' });
 	await tags.getByRole('button', { name: 'Action: included' }).click();
 	await expect(cards).toHaveCount(6);
 	await expect(cards.filter({ hasText: 'Kagurabachi' })).toHaveCount(0);
 });
 
-test('a library card shows its chapter count, clear of its other badges', async ({ page }) => {
+test('a library card shows its chapter count, clear of its badges', async ({ page }) => {
 	await page.goto('/');
-	const cards = page.getByRole('list', { name: 'Favorites' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
 	const frieren = cards.filter({ hasText: 'Frieren' });
-	const count = frieren.getByLabel('142 chapters');
-	await expect(count).toHaveText('142');
+	const count = frieren.getByText('142 chapters');
 	await expectApart(count, frieren.getByLabel('4 new chapters'));
 	const apothecary = cards.filter({ hasText: 'The Apothecary Diaries' });
-	await expectApart(apothecary.getByLabel('76 chapters'), apothecary.getByText('Not found'));
+	await expectApart(apothecary.getByText('76 chapters'), apothecary.getByText('Not found'));
 
 	await page.getByRole('button', { name: 'Select' }).click();
 	const selectable = page
-		.getByRole('list', { name: 'Favorites' })
+		.getByRole('list', { name: 'Series' })
 		.getByRole('checkbox', { name: 'Frieren' });
-	await expectApart(selectable.getByLabel('142 chapters'), selectable.locator('.tick'));
+	await expectApart(selectable.getByLabel('4 new chapters'), selectable.locator('.tick'));
 });
 
 /** Expects `a` and `b` both on screen, without overlapping. */
@@ -94,7 +91,9 @@ const PIXEL = Buffer.from(
 	'base64'
 );
 
-test('library covers load as thumbnails, and a missing one shows the title', async ({ page }) => {
+test('library covers load as thumbnails, and a missing one shows a blank cover', async ({
+	page
+}) => {
 	const requested: URL[] = [];
 	await page.route(
 		(url) => url.pathname.startsWith('/api/covers'),
@@ -108,7 +107,7 @@ test('library covers load as thumbnails, and a missing one shows the title', asy
 		}
 	);
 	await page.goto('/');
-	const cards = page.getByRole('list', { name: 'Favorites' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
 	await expect(cards).toHaveCount(8);
 
 	await expect(cards.filter({ hasText: 'Frieren' }).locator('img.loaded')).toBeVisible();
@@ -120,7 +119,7 @@ test('library covers load as thumbnails, and a missing one shows the title', asy
 		.poll(() => requested.some((url) => url.searchParams.get('link') === '/title/sd/sakamoto-days'))
 		.toBe(true);
 	await expect(sakamoto.locator('img')).toHaveCount(0);
-	await expect(sakamoto.locator('.blank')).toHaveText('Sakamoto Days');
+	await expect(sakamoto.locator('.blank')).toHaveCount(1);
 	// Both endpoints: Frieren's stored cover through the proxy, the others' series covers.
 	const paths = new Set(requested.map((url) => url.pathname));
 	expect(paths).toEqual(new Set(['/api/covers', '/api/covers/series']));
@@ -142,11 +141,11 @@ test('a favorite’s missing cover shows once its series page has loaded one', a
 	);
 	await page.goto('/');
 	const sakamoto = page
-		.getByRole('list', { name: 'Favorites' })
+		.getByRole('list', { name: 'Series' })
 		.getByRole('link')
 		.filter({ hasText: 'Sakamoto Days' });
 	await sakamoto.scrollIntoViewIfNeeded();
-	await expect(sakamoto.locator('.blank')).toHaveText('Sakamoto Days');
+	await expect(sakamoto.locator('.blank')).toHaveCount(1);
 	await expect(sakamoto.locator('img')).toHaveCount(0);
 
 	await sakamoto.click();
@@ -167,7 +166,7 @@ test('a favorite’s missing cover shows once its series page has loaded one', a
 
 test('Check now shows the check’s progress and the new chapters it found', async ({ page }) => {
 	await page.goto('/');
-	const cards = page.getByRole('list', { name: 'Favorites' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
 	await expect(cards).toHaveCount(8);
 
 	await page.getByRole('button', { name: 'Check now' }).click();
@@ -182,16 +181,15 @@ test('Check now shows the check’s progress and the new chapters it found', asy
 
 test('Check missing checks the whole library on the same progress bar', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.getByRole('list', { name: 'Favorites' }).getByRole('link')).toHaveCount(8);
+	await expect(page.getByRole('list', { name: 'Series' }).getByRole('link')).toHaveCount(8);
 
+	await page.getByRole('button', { name: 'More' }).click();
 	await page.getByRole('button', { name: 'Check missing' }).click();
 
 	await expect(page.getByRole('progressbar', { name: 'Check progress' })).toBeVisible();
 	// The enabled series, less the failing one a full check leaves alone.
 	await expect(page.getByRole('status')).toContainText(/Checking for missing chapters \d+\/6/);
-	await expect(page.getByRole('button', { name: 'Check missing' })).toBeVisible({
-		timeout: 15_000
-	});
+	await expect(page.getByRole('button', { name: 'Check now' })).toBeVisible({ timeout: 15_000 });
 });
 
 test('a series can be added to the library from its page', async ({ page }) => {
@@ -202,7 +200,7 @@ test('a series can be added to the library from its page', async ({ page }) => {
 	// In-app navigation: a reload would reset the mock backend.
 	await page.getByRole('link', { name: '← Library' }).click();
 	await expect(
-		page.getByRole('list', { name: 'Favorites' }).getByRole('link', { name: /One Piece/ })
+		page.getByRole('list', { name: 'Series' }).getByRole('link', { name: /One Piece/ })
 	).toBeVisible();
 });
 
@@ -214,9 +212,10 @@ test('a series in the library can be checked for missing chapters', async ({ pag
 
 test('an FMD2 userdata zip is checked with a dry run, then imported', async ({ page }) => {
 	await page.goto('/');
-	const cards = page.getByRole('list', { name: 'Favorites' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
 	await expect(cards).toHaveCount(8);
 
+	await page.getByRole('button', { name: 'More' }).click();
 	await page.getByRole('button', { name: 'Import from FMD2' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Import from FMD2' });
 	await dialog.getByLabel('FMD2 userdata folder, zipped').setInputFiles(USERDATA_ZIP);
@@ -245,6 +244,7 @@ test('an FMD2 userdata zip is checked with a dry run, then imported', async ({ p
 
 test('an upload the server refuses shows why', async ({ page }) => {
 	await page.goto('/');
+	await page.getByRole('button', { name: 'More' }).click();
 	await page.getByRole('button', { name: 'Import from FMD2' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Import from FMD2' });
 	await dialog.getByLabel('FMD2 userdata folder, zipped').setInputFiles({
@@ -267,7 +267,7 @@ test('the library shows the titles picked in Settings, and sorts and searches by
 
 	// Back in the Library without reloading the app.
 	await page.getByRole('link', { name: 'Library' }).first().click();
-	const cards = page.getByRole('list', { name: 'Favorites' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
 	await expect(cards).toHaveCount(8);
 	const frieren = cards.locator('.t', { hasText: '葬送のフリーレン' });
 	await expect(frieren).toHaveAttribute('title', 'Frieren');
@@ -293,11 +293,12 @@ test('series put in a group show in its section, which stays folded after a relo
 	page
 }) => {
 	await page.goto('/');
+	await page.getByRole('button', { name: 'More' }).click();
 	await page.getByRole('button', { name: 'Groups…' }).click();
 	const editor = page.getByRole('dialog', { name: 'Groups' });
 	await editor.getByRole('textbox', { name: 'New group' }).fill('Shounen');
 	await editor.getByRole('button', { name: 'Add' }).click();
-	await expect(editor.getByRole('list', { name: 'Groups' })).toContainText('Shounen · 0');
+	await expect(editor.getByRole('list', { name: 'Groups' })).toContainText('Shounen 0 series');
 	await editor.getByRole('button', { name: 'Close' }).click();
 
 	for (const title of ['Frieren', 'Sakamoto Days']) {
@@ -315,14 +316,14 @@ test('series put in a group show in its section, which stays folded after a relo
 	// A paused series is marked so in its section too.
 	await expect(ungrouped.filter({ hasText: 'Blue Lock' })).toContainText('Paused');
 
-	const header = page.getByRole('button', { name: 'Shounen · 2' });
+	const header = page.getByRole('button', { name: 'Shounen 2' });
 	await expect(header).toHaveAttribute('aria-expanded', 'true');
 	await header.click();
 	await expect(header).toHaveAttribute('aria-expanded', 'false');
 	await expect(shounen).toHaveCount(0);
 
 	await page.reload();
-	await expect(page.getByRole('button', { name: 'Shounen · 2' })).toHaveAttribute(
+	await expect(page.getByRole('button', { name: 'Shounen 2' })).toHaveAttribute(
 		'aria-expanded',
 		'false'
 	);
@@ -334,6 +335,7 @@ test('groups with a format or a tag rule collect the matching series without a g
 	page
 }) => {
 	await page.goto('/');
+	await page.getByRole('button', { name: 'More' }).click();
 	await page.getByRole('button', { name: 'Groups…' }).click();
 	const editor = page.getByRole('dialog', { name: 'Groups' });
 	const name = editor.getByRole('textbox', { name: 'New group' });
@@ -344,13 +346,13 @@ test('groups with a format or a tag rule collect the matching series without a g
 	await editor.getByRole('combobox', { name: 'Format' }).selectOption({ label: 'Manhwa' });
 	await editor.getByRole('button', { name: 'Add' }).click();
 	const groups = editor.getByRole('list', { name: 'Groups' });
-	await expect(groups).toContainText('Webtoons · 1 · auto: Manhwa');
+	await expect(groups).toContainText('Webtoons 1 series auto: Manhwa');
 
 	await name.fill('Fights');
 	await rule.selectOption({ label: 'Tag' });
 	await editor.getByRole('textbox', { name: 'Tag' }).fill('action');
 	await editor.getByRole('button', { name: 'Add' }).click();
-	await expect(groups).toContainText('Fights · 1 · auto: tag action');
+	await expect(groups).toContainText('Fights 1 series auto: tag action');
 	await editor.getByRole('button', { name: 'Close' }).click();
 
 	// Omniscient Reader is a manhwa tagged Action: the first group in order gets it.
@@ -397,13 +399,14 @@ async function expectWholeOutline(control: Locator) {
 
 /** Opens the Groups dialog and adds `names` from its "New group" box; the dialog. */
 async function openGroups(page: Page, names: string[]) {
+	await page.getByRole('button', { name: 'More' }).click();
 	await page.getByRole('button', { name: 'Groups…' }).click();
 	const editor = page.getByRole('dialog', { name: 'Groups' });
 	const name = editor.getByRole('textbox', { name: 'New group' });
 	for (const group of names) {
 		await name.fill(group);
 		await name.press('Enter');
-		await expect(editor.getByRole('list', { name: 'Groups' })).toContainText(`${group} · 0`);
+		await expect(editor.getByRole('list', { name: 'Groups' })).toContainText(`${group} 0 series`);
 	}
 	return editor;
 }
@@ -494,13 +497,13 @@ test('a series paused from its page shows as paused in the library, until resume
 	page
 }) => {
 	await page.goto('/');
-	const cards = page.getByRole('list', { name: 'Favorites' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
 	const show = page.getByRole('group', { name: 'Show' });
 	await expect(show.getByRole('button', { name: /^Paused/ })).toContainText('1');
 
 	await cards.filter({ hasText: 'Frieren' }).click();
 	await page.getByRole('button', { name: 'Pause checking' }).click();
-	await expect(page.getByText('Paused: not checked for new chapters')).toBeVisible();
+	await expect(page.getByText('In library, checking paused')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Check missing chapters' })).toBeDisabled();
 
 	await page.goBack();
@@ -511,12 +514,15 @@ test('a series paused from its page shows as paused in the library, until resume
 
 	await cards.filter({ hasText: 'Frieren' }).click();
 	await page.getByRole('button', { name: 'Resume checking' }).click();
-	await expect(page.getByText('Paused: not checked for new chapters')).toHaveCount(0);
+	await expect(page.getByText('In library, checking paused')).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Check missing chapters' })).toBeEnabled();
 
 	await page.goBack();
-	await expect(cards.filter({ hasText: 'Frieren' })).toContainText('MangaDex · Ongoing');
+	// Back returns to the Library as it was left, filtered to the paused series.
 	await expect(show.getByRole('button', { name: /^Paused/ })).toContainText('1');
+	await expect(cards.filter({ hasText: 'Frieren' })).toHaveCount(0);
+	await show.getByRole('button', { name: /^All/ }).click();
+	await expect(cards.filter({ hasText: 'Frieren' })).not.toContainText('Paused');
 });
 
 test.describe('selecting several series', () => {
@@ -562,11 +568,11 @@ test.describe('selecting several series', () => {
 		await expect(bar.getByRole('status')).toContainText('3 selected');
 
 		// A folded section's series are hidden: select all leaves them out of view and counts them.
-		await page.getByRole('button', { name: 'Weekly · 3' }).click();
+		await page.getByRole('button', { name: 'Weekly 3' }).click();
 		await expect(bar.getByRole('status')).toContainText('3 selected (3 hidden)');
 		await page.getByRole('button', { name: 'Select all', exact: true }).click();
 		await expect(bar.getByRole('status')).toContainText('8 selected (3 hidden)');
-		await page.getByRole('button', { name: 'Weekly · 3' }).click();
+		await page.getByRole('button', { name: 'Weekly 3' }).click();
 
 		await page.getByRole('button', { name: 'Done' }).click();
 		await expect(bar).toHaveCount(0);
@@ -618,9 +624,7 @@ test.describe('selecting several series', () => {
 		await bar.getByRole('button', { name: 'Remove', exact: true }).click();
 
 		await expect(page.getByRole('checkbox', { name: 'Chainsaw Man' })).toHaveCount(0);
-		await expect(page.getByRole('list', { name: 'Favorites' }).getByRole('checkbox')).toHaveCount(
-			7
-		);
+		await expect(page.getByRole('list', { name: 'Series' }).getByRole('checkbox')).toHaveCount(7);
 		await expect(bar).toHaveCount(0);
 	});
 
@@ -640,7 +644,7 @@ test('a series whose website keeps failing is marked, and its page offers anothe
 	page
 }) => {
 	await page.goto('/');
-	const cards = page.getByRole('list', { name: 'Favorites' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
 	const gone = cards.filter({ hasText: 'The Apothecary Diaries' });
 	await expect(gone).toContainText('Not found');
 	await expect(cards.filter({ hasText: 'Frieren' })).not.toContainText('Not found');
@@ -661,4 +665,23 @@ test('a series whose website keeps failing is marked, and its page offers anothe
 	await expect(page.getByRole('searchbox', { name: 'Search titles' })).toHaveValue(
 		'The Apothecary Diaries'
 	);
+});
+
+test('the library filters are in the URL, so a reload keeps them', async ({ page }) => {
+	await page.goto('/');
+	const cards = page.getByRole('list', { name: 'Series' }).getByRole('link');
+	await expect(cards).toHaveCount(8);
+	await page.getByRole('combobox', { name: 'Website' }).selectOption({ label: 'ComicK' });
+	await page.getByRole('searchbox', { name: 'Search the library' }).fill('blue');
+	await expect(page).toHaveURL('/?q=blue&website=comick');
+
+	await page.reload();
+	await expect(cards).toHaveCount(1);
+	await expect(page.getByRole('searchbox', { name: 'Search the library' })).toHaveValue('blue');
+
+	await page
+		.getByRole('navigation', { name: 'Main' })
+		.getByRole('link', { name: 'Library' })
+		.click();
+	await expect(cards).toHaveCount(8);
 });

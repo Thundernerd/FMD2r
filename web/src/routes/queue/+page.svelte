@@ -1,7 +1,11 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { page as route } from '$app/state';
 	import { api, events } from '#lib/app.ts';
 	import SpeedGraph from '#lib/components/queue/SpeedGraph.svelte';
 	import TaskRow from '#lib/components/queue/TaskRow.svelte';
+	import { filterFromQuery, filterQuery } from '#lib/queue-filter.ts';
 	import { GROUPS, type FinishedSort } from '#lib/queue.svelte.ts';
 	import { formatRate } from '#lib/queue-format.ts';
 
@@ -11,6 +15,9 @@
 	const SLOTS = 300;
 	/** Where this browser remembers the Finished group's order. */
 	const FINISHED_SORT_KEY = 'fmd2r.queue.finishedSort';
+
+	/** How long typed text rests before the URL follows it; a picked filter goes there at once. */
+	const URL_DELAY_MS = 250;
 
 	let error = $state<string | null>(null);
 	let busy = $state(false);
@@ -23,6 +30,31 @@
 			.listModules()
 			.then((modules) => (websites = new Map(modules.map((m) => [m.id, m.name]))))
 			.catch(() => {});
+	});
+
+	// The filter follows the URL, so a reload or a shared link opens the same view; without one there,
+	// the filter of the last visit still applies.
+	const initial = filterFromQuery(route.url.searchParams);
+	if (filterQuery(initial)) queue.filter = initial;
+	$effect(() => {
+		const next = filterQuery(queue.filter);
+		const shown = untrack(() => route.url.search.replace(/^\?/, ''));
+		if (next === shown) return;
+		const typing = queue.filter.text !== untrack(() => route.url.searchParams.get('text') ?? '');
+		const timer = setTimeout(
+			() => void goto(next ? `/queue?${next}` : '/queue', { replaceState: true, reset: false }),
+			typing ? URL_DELAY_MS : 0
+		);
+		return () => clearTimeout(timer);
+	});
+
+	afterNavigate((navigation) => {
+		// A link to the Queue while on it (the nav bar's) applies its filter.
+		const [from, to] = [navigation.from?.url, navigation.to?.url];
+		if (navigation.type === 'goto' || !to) return;
+		if (from?.pathname !== '/queue' || to.pathname !== '/queue') return;
+		const next = filterFromQuery(to.searchParams);
+		if (filterQuery(next) !== filterQuery(queue.filter)) queue.filter = next;
 	});
 
 	/** While downloads are paused, how often the page refetches the queue to see them resume. */
@@ -75,6 +107,7 @@
 	}
 
 	const total = $derived(queue.matching.length);
+	const groups = $derived(queue.groups.filter((g) => g.tasks.length > 0));
 	const filtering = $derived(
 		queue.filter.text !== '' ||
 			queue.filter.status !== 'all' ||
@@ -94,36 +127,28 @@
 		<h1>Queue</h1>
 		<div class="toolbar">
 			<button
-				class="btn sm"
+				class="btn"
 				type="button"
 				disabled={busy}
 				onclick={() => bulk('start all tasks', api.startAllTasks)}>Start all</button
 			>
 			<button
-				class="btn sm"
+				class="btn"
 				type="button"
 				disabled={busy}
 				onclick={() => bulk('stop all tasks', api.stopAllTasks)}>Stop all</button
 			>
-			<button
-				class="btn sm"
-				type="button"
-				disabled={busy || queue.counts.finished === 0}
-				onclick={() => bulk('remove the finished tasks', api.removeFinishedTasks)}
-				>Remove finished</button
-			>
 		</div>
 	</div>
 
-	<section class="speed" aria-label="Download speed">
-		<div class="speed-text">
-			<b class="mono num rate">{formatRate(queue.rate)}</b>
-			<span class="small muted">{queue.active.length} active · {queue.waiting} waiting</span>
-		</div>
-		<div class="speed-graph">
-			<SpeedGraph samples={queue.history} slots={SLOTS} label="Download speed, last 5 minutes" />
-		</div>
-	</section>
+	{#if queue.active.length > 0}
+		<section class="speed" aria-label="Download speed">
+			<b class="num rate">{formatRate(queue.rate)}</b>
+			<div class="speed-graph">
+				<SpeedGraph samples={queue.history} slots={SLOTS} label="Download speed, last 5 minutes" />
+			</div>
+		</section>
+	{/if}
 
 	<div class="filters" role="search" aria-label="Filter tasks">
 		<input
@@ -155,11 +180,11 @@
 		</div>
 		<div class="dates">
 			<label class="date">
-				<span class="label">From</span>
+				<span class="small muted">From</span>
 				<input class="input" type="date" bind:value={queue.filter.from} />
 			</label>
 			<label class="date">
-				<span class="label">To</span>
+				<span class="small muted">To</span>
 				<input class="input" type="date" bind:value={queue.filter.to} />
 			</label>
 			{#if filtering}
@@ -177,13 +202,15 @@
 	{/if}
 
 	{#if queue.tasks.length === 0}
-		<p class="muted">The queue is empty. Queue chapters from a series page.</p>
+		<p class="muted">Chapters you download from a series page show here until you remove them.</p>
+	{:else if total === 0 || groups.length === 0}
+		<p class="muted">No tasks match.</p>
 	{:else}
-		{#each queue.groups as group (group.key)}
+		{#each groups as group (group.key)}
 			<section class="group" aria-labelledby="group-{group.key}">
 				<div class="group-head">
 					<h2 id="group-{group.key}">
-						{group.label} <span class="count num muted">{group.tasks.length}</span>
+						{group.label}
 					</h2>
 					{#if group.key === 'finished'}
 						<button
@@ -193,28 +220,30 @@
 							onclick={toggleFinishedSort}
 							>{queue.finishedSort === 'newest' ? 'Newest first' : 'Oldest first'}</button
 						>
+						<button
+							class="btn sm ghost"
+							type="button"
+							disabled={busy}
+							onclick={() => bulk('remove the finished tasks', api.removeFinishedTasks)}
+							>Remove finished</button
+						>
+					{:else if group.key === 'waiting' && filtering}
+						<!-- "Up" among filtered rows is ambiguous. -->
+						<span class="small muted">Clear the filter to reorder.</span>
 					{/if}
 				</div>
-				{#if group.tasks.length === 0}
-					<p class="small muted">{filtering ? 'No matching tasks.' : 'None.'}</p>
-				{:else}
-					{#if group.key === 'waiting' && filtering}
-						<!-- "Up" among filtered rows is ambiguous. -->
-						<p class="small muted">Clear the filter to reorder.</p>
-					{/if}
-					<ul class="tasks">
-						{#each group.tasks as task (task.id)}
-							<TaskRow
-								{task}
-								{api}
-								{queue}
-								{websites}
-								reorderable={!filtering}
-								onerror={(message) => (error = message)}
-							/>
-						{/each}
-					</ul>
-				{/if}
+				<ul class="tasks">
+					{#each group.tasks as task (task.id)}
+						<TaskRow
+							{task}
+							{api}
+							{queue}
+							{websites}
+							reorderable={!filtering}
+							onerror={(message) => (error = message)}
+						/>
+					{/each}
+				</ul>
 			</section>
 		{/each}
 	{/if}
@@ -235,24 +264,18 @@
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--sp-1);
+		gap: var(--sp-2);
 	}
 	.speed {
 		display: flex;
 		align-items: center;
-		gap: var(--sp-3);
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		padding: 10px 14px;
-	}
-	.speed-text {
-		display: flex;
-		flex-direction: column;
-		flex: none;
+		gap: var(--sp-5);
 	}
 	.rate {
-		font-size: var(--fs-lg);
+		flex: none;
+		/* Holds still while the digits change. */
+		min-width: 5.5em;
+		font: 700 var(--fs-xl) / 1.2 var(--f-display);
 	}
 	.speed-graph {
 		flex: 1;
@@ -272,29 +295,16 @@
 		flex-wrap: wrap;
 		gap: var(--sp-1);
 	}
-	.chip {
-		border: 1px solid var(--line);
-		background: var(--surface);
-		border-radius: var(--r-pill);
-		padding: 3px 10px;
-		font-size: var(--fs-sm);
-		color: var(--fg);
-	}
-	.chip[aria-pressed='true'] {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--accent-fg);
-	}
 	.dates {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: var(--sp-2);
+		align-items: center;
+		gap: var(--sp-2) var(--sp-3);
 	}
 	.date {
 		display: flex;
-		flex-direction: column;
-		gap: 2px;
+		align-items: center;
+		gap: var(--sp-2);
 	}
 	.problem {
 		margin: 0;
@@ -318,15 +328,11 @@
 	.group-head {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--sp-2);
+		gap: var(--sp-1);
 	}
 	.group h2 {
-		font-size: var(--fs-md);
-		margin: 0;
-	}
-	.count {
-		font-weight: 400;
+		flex: 1;
+		font-size: var(--fs-lg);
 	}
 	.tasks {
 		list-style: none;
@@ -334,17 +340,28 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
+		padding: var(--sp-1) 0;
+		background: var(--surface);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
 	}
 
+	@media (max-width: 860px) {
+		/* The two dates line up under each other. */
+		.date span {
+			width: 3em;
+		}
+	}
 	@media (min-width: 861px) {
 		.filters {
 			flex-direction: row;
 			flex-wrap: wrap;
-			align-items: flex-end;
+			align-items: center;
+			gap: var(--sp-3);
 		}
 		.text {
-			width: 280px;
+			flex: 1 1 240px;
+			width: auto;
 		}
 	}
 </style>

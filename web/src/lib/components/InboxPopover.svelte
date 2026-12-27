@@ -88,13 +88,19 @@
 	</button>
 
 	{#if inboxUi.open}
-		<div class="pop" role="dialog" aria-label="Inbox" bind:this={pop}>
+		<div class="pop scrolls" role="dialog" aria-label="Inbox" bind:this={pop}>
 			<div class="actions">
-				<button class="btn sm" type="button" disabled={store.unread === 0} onclick={markAllRead}>
+				<h2>Inbox</h2>
+				<button
+					class="btn sm ghost"
+					type="button"
+					disabled={store.unread === 0}
+					onclick={markAllRead}
+				>
 					Mark all read
 				</button>
 				<button
-					class="btn sm"
+					class="btn sm ghost"
 					type="button"
 					disabled={store.unread === store.inbox.length}
 					onclick={clearRead}
@@ -103,7 +109,7 @@
 				</button>
 			</div>
 			{#if store.inbox.length === 0}
-				<p class="empty muted">Nothing needs you.</p>
+				<p class="empty muted">New chapters, failed downloads and other notices show up here.</p>
 			{:else}
 				<ul>
 					{#each store.inbox as item (item.id)}
@@ -123,11 +129,13 @@
 							</div>
 							<div class="item-actions">
 								{#if !item.read}
-									<button class="btn sm" type="button" onclick={() => markRead(item)}>
+									<button class="btn sm ghost" type="button" onclick={() => markRead(item)}>
 										Mark read
 									</button>
 								{/if}
-								<button class="btn sm" type="button" onclick={() => remove(item)}>Delete</button>
+								<button class="btn sm ghost" type="button" onclick={() => remove(item)}
+									>Delete</button
+								>
 							</div>
 						</li>
 					{/each}
@@ -146,18 +154,23 @@
 		flex: none;
 	}
 	.bell {
-		position: relative;
-		border: 1px solid var(--line);
-		background: var(--surface);
-		border-radius: var(--r-pill);
-		padding: 5px 12px;
+		display: flex;
+		align-items: center;
+		gap: var(--sp-2);
+		min-height: 32px;
+		border: 1px solid var(--edge);
+		background: none;
+		border-radius: var(--r);
+		padding: 4px 10px;
+		font-weight: 500;
+	}
+	.bell:hover,
+	.bell[aria-expanded='true'] {
+		background: var(--surface-2);
 	}
 	.badge {
-		position: absolute;
-		top: -5px;
-		right: -5px;
-		background: var(--warn);
-		color: var(--surface);
+		background: var(--accent);
+		color: var(--accent-fg);
 		border-radius: var(--r-pill);
 		font-size: var(--fs-xs);
 		padding: 1px 6px;
@@ -171,22 +184,27 @@
 		max-height: 70vh;
 		overflow: auto;
 		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-xl);
 		box-shadow: var(--shadow);
 		z-index: 30;
-		padding: 6px;
+		padding: var(--sp-3);
 	}
 	.item-actions {
 		display: flex;
-		gap: var(--sp-2);
+		gap: var(--sp-1);
+		/* Lines the buttons' text up with the item's. */
+		margin-left: -8px;
 	}
 	.actions {
 		display: flex;
-		justify-content: flex-end;
-		gap: var(--sp-2);
-		padding: 4px 4px 8px;
-		border-bottom: 1px solid var(--line);
+		align-items: center;
+		gap: var(--sp-1);
+		padding: 0 0 var(--sp-2) var(--sp-2);
+	}
+	h2 {
+		flex: 1;
+		font-size: var(--fs-lg);
 	}
 	ul {
 		list-style: none;
@@ -194,24 +212,11 @@
 		padding: 0;
 	}
 	.item {
-		padding: 10px;
-		border-bottom: 1px solid var(--line);
-		border-left: 3px solid transparent;
+		padding: var(--sp-3) var(--sp-2);
+		border-radius: var(--r);
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-	}
-	.item:last-child {
-		border-bottom: 0;
-	}
-	.item.unread.kind-warn {
-		border-left-color: var(--warn);
-	}
-	.item.unread.kind-error {
-		border-left-color: var(--bad);
-	}
-	.item.unread.kind-info {
-		border-left-color: var(--accent);
 	}
 	.item.focused {
 		background: var(--accent-soft);
@@ -221,6 +226,9 @@
 	}
 	.kind-error .title {
 		color: var(--bad);
+	}
+	.kind-warn .title {
+		color: var(--warn);
 	}
 	.head {
 		display: flex;

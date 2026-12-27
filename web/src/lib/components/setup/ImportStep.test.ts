@@ -59,7 +59,7 @@ describe('the import from FMD2 step', () => {
 	it('goes on with Skip without calling the import', async () => {
 		const { importFmd2 } = await open();
 		expect(heading()).toBe('Import from FMD2');
-		expect(screen.getByText(/Coming from FMD2\? Import your library and settings/)).toBeTruthy();
+		expect(screen.getByText(/Coming from Free Manga Downloader 2/)).toBeTruthy();
 
 		await fireEvent.click(button('Skip'));
 		expect(await screen.findByText('Step 2 of 3')).toBeTruthy();

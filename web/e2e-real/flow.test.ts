@@ -42,7 +42,7 @@ test('add by URL, download two chapters through a restart, then check for new ch
 	await page.evaluate(() => (document.documentElement.dataset.e2e = 'loaded once'));
 
 	await page.getByRole('button', { name: 'Add to library' }).click();
-	await expect(page.getByText('★ In library')).toBeVisible();
+	await expect(page.getByText('In library')).toBeVisible();
 
 	await page.getByRole('checkbox', { name: 'Ch. 1', exact: true }).check();
 	await page.getByRole('checkbox', { name: 'Ch. 2', exact: true }).check();
@@ -55,7 +55,7 @@ test('add by URL, download two chapters through a restart, then check for new ch
 
 	// Chapter 1 finishes while chapter 2's pages are held: progress arrives over /api/events.
 	const downloading = page
-		.getByRole('region', { name: /^Downloading \d+$/ })
+		.getByRole('region', { name: 'Downloading', exact: true })
 		.getByRole('listitem', { name: title, exact: true });
 	await expect(downloading).toContainText('1/2 chapters', { timeout: 30_000 });
 	await expect(page.locator('html')).toHaveAttribute('data-e2e', 'loaded once');
@@ -64,7 +64,7 @@ test('add by URL, download two chapters through a restart, then check for new ch
 	expect((await request.post(`${SITE}/restart`, { timeout: 60_000 })).ok()).toBe(true);
 	expect((await request.post(`${SITE}/release/${key}`)).ok()).toBe(true);
 	const finished = page
-		.getByRole('region', { name: /^Finished \d+$/ })
+		.getByRole('region', { name: 'Finished', exact: true })
 		.getByRole('listitem', { name: title, exact: true });
 	await expect(finished).toContainText('2/2 chapters', { timeout: 60_000 });
 	// The progress survived the restart: chapter 1 was not downloaded again.

@@ -42,12 +42,9 @@
 	}
 </script>
 
-<p class="small muted intro">
-	Pushes the events you pick to services you already use. Each one is off until you turn it on.
-</p>
 {#each NOTIFICATION_CHANNELS as channel (channel.id)}
 	<fieldset class="channel">
-		<legend>{channel.name}</legend>
+		<legend class="visually-hidden">{channel.name}</legend>
 		{#each fieldsOf(channel.id) as field (field.path)}
 			<SettingField {field} {draft} />
 		{/each}
@@ -69,19 +66,11 @@
 {/each}
 
 <style>
-	.intro {
-		margin: 0 0 var(--sp-2);
-	}
 	.channel {
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		margin: 0 0 var(--sp-3);
-		padding: var(--sp-2) var(--sp-3);
+		border: 0;
+		margin: 0 0 calc(var(--sp-5) + var(--sp-3));
+		padding: 0;
 		min-width: 0;
-	}
-	legend {
-		font-weight: 600;
-		padding: 0 var(--sp-1);
 	}
 	.test {
 		display: flex;

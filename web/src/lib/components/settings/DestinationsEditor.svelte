@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Destination, FolderCheck } from '#lib/api/types.ts';
 	import { freeName } from '#lib/destinations/destinations.ts';
+	import Help from '#lib/components/Help.svelte';
 	import type { Draft, Json } from '#lib/settings/draft.svelte.ts';
 
 	let {
@@ -67,11 +68,13 @@
 </script>
 
 <div class="field destinations" class:dirty class:invalid data-path={PATH}>
-	<span class="caption">Download destinations</span>
-	<p class="help small muted">
-		The folders downloads can go to. A download goes to the folder picked on the series page, else
-		the website's own destination, else the default one.
-	</p>
+	<div class="caption">
+		Download destinations
+		<Help
+			text="A download goes to the folder picked on the series page, else to the website's own destination, else to the default one."
+		/>
+		{#if dirty}<span class="unsaved" title="Unsaved change"></span>{/if}
+	</div>
 	<ul class="rows">
 		{#each list as destination, i (i)}
 			{@const id = `${uid}-${i}`}
@@ -173,20 +176,19 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-2);
-		padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
-		border-left: 2px solid transparent;
-	}
-	.field.dirty {
-		border-left-color: var(--accent);
-	}
-	.field.invalid {
-		border-left-color: var(--bad);
+		padding: var(--sp-2) 0;
 	}
 	.caption {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-2);
 		font-weight: 500;
 	}
-	.help {
-		margin: 0;
+	.unsaved {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--accent);
 	}
 	.rows {
 		list-style: none;
@@ -194,17 +196,14 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
+		gap: var(--sp-5);
 	}
 	.row {
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-1);
-		padding: var(--sp-2) var(--sp-3);
-		border: 1px solid var(--line);
-		border-radius: var(--r);
 	}
-	.row.invalid {
+	.input[aria-invalid='true'] {
 		border-color: var(--bad);
 	}
 	.inputs {

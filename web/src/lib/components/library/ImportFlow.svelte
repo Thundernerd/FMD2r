@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+	import Help from '#lib/components/Help.svelte';
 	import type { Api } from '#lib/api/client.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import type { ImportReport, JobState } from '#lib/api/types.ts';
@@ -23,6 +24,7 @@
 		busy?: ImportBusy;
 	} = $props();
 
+	const uid = $props.id();
 	let file = $state<File | null>(null);
 	let maps = $state('');
 	let timezone = $state('');
@@ -82,10 +84,7 @@
 </script>
 
 <div class="flow">
-	<p class="small muted">
-		Zip FMD2's <span class="mono">userdata</span> folder and upload it here. Check it first: a dry run
-		reports what would be imported and writes nothing.
-	</p>
+	<p class="small muted">Check shows what would be imported and writes nothing.</p>
 
 	<label class="field">
 		<span class="label">FMD2 userdata folder, zipped</span>
@@ -96,25 +95,31 @@
 			onchange={(e) => (file = e.currentTarget.files?.[0] ?? null)}
 		/>
 	</label>
-	<label class="field">
-		<span class="label">Path maps</span>
-		<textarea class="input mono" rows="2" placeholder="C:\Manga=/data/manga" bind:value={maps}
-		></textarea>
-		<span class="small muted">One FROM=TO per line: rewrites FMD2's save-to folders.</span>
-	</label>
-	<label class="field">
-		<span class="label">FMD2's time zone</span>
-		<select class="input" bind:value={timezone}>
+	<div class="field">
+		<div class="caption">
+			<label class="label" for="{uid}-maps">Path maps</label>
+			<Help text="One FROM=TO per line. Rewrites the folders FMD2 saved to." />
+		</div>
+		<textarea
+			id="{uid}-maps"
+			class="input mono"
+			rows="2"
+			placeholder="C:\Manga=/data/manga"
+			bind:value={maps}></textarea>
+	</div>
+	<div class="field">
+		<div class="caption">
+			<label class="label" for="{uid}-zone">FMD2's time zone</label>
+			<Help text="FMD2 stores the times it added and checked things without a zone." />
+		</div>
+		<select id="{uid}-zone" class="input" bind:value={timezone}>
 			<option value="">The server's time zone</option>
 			<option value={browserZone}>This browser's ({browserZone})</option>
 			{#each zones as zone (zone)}
 				<option value={zone}>{zone}</option>
 			{/each}
 		</select>
-		<span class="small muted"
-			>FMD2 stores the times it added and checked things without a zone.</span
-		>
-	</label>
+	</div>
 	<label class="check">
 		<input type="checkbox" bind:checked={resume} />
 		Resume the downloads FMD2 was running
@@ -205,6 +210,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-1);
+	}
+	.caption {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-2);
 	}
 	.check {
 		display: flex;

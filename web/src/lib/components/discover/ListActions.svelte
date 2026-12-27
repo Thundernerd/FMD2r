@@ -72,7 +72,7 @@
 <div class="actions" aria-label="List of {module.name}" role="group">
 	<div class="small muted">
 		{#if module.list_size}
-			<span class="num">{module.list_size.toLocaleString('en')}</span> titles · {updatedText}
+			<span class="num">{module.list_size.toLocaleString('en')}</span> titles, {updatedText}
 		{:else}
 			No list yet. Get a ready-made one, or build it from the website (slow).
 		{/if}

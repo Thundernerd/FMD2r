@@ -111,15 +111,15 @@
 		<p class="error" role="alert">Could not load the settings: {loadError}</p>
 	{:else if settings && step}
 		<nav class="steps" aria-label="Setup steps">
-			<p class="small muted">Step {index + 1} of {steps.length}</p>
+			<span class="small muted num">Step {index + 1} of {steps.length}</span>
 			<ol>
 				{#each steps as s, i (s.id)}
 					<li
-						class:done={i < index}
-						class:current={i === index}
+						class:reached={i <= index}
+						title={s.title}
 						aria-current={i === index ? 'step' : undefined}
 					>
-						{s.title}
+						<span class="visually-hidden">{s.title}</span>
 					</li>
 				{/each}
 			</ol>
@@ -128,7 +128,7 @@
 		<section class="card step" aria-labelledby="setup-step-title">
 			<h2 id="setup-step-title">{step.title}</h2>
 			{#if startsFromFmd2}
-				<p class="small muted">These start from your FMD2 settings; change what you like.</p>
+				<p class="small muted">These start from your FMD2 settings.</p>
 			{/if}
 			{#key step.id}
 				<step.component
@@ -170,37 +170,44 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-4);
-		max-width: 720px;
-		margin: 0 auto;
 	}
-	.steps ol {
+	.steps {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--sp-2);
-		margin: var(--sp-1) 0 0;
+		align-items: center;
+		gap: var(--sp-3);
+	}
+	/* A bar with a piece per step. */
+	.steps ol {
+		flex: 1;
+		display: flex;
+		gap: 3px;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.steps li {
-		padding: var(--sp-1) var(--sp-2);
-		border-radius: var(--r-pill);
-		font-size: var(--fs-sm);
-		color: var(--muted);
-		border: 1px solid var(--line);
-		opacity: 0.7;
+		position: relative;
+		flex: 1;
+		height: 6px;
+		background: var(--surface-2);
 	}
-	.steps li.done {
-		opacity: 1;
+	.steps li.reached {
+		background: var(--accent);
 	}
-	.steps li.current {
-		opacity: 1;
-		font-weight: 600;
-		border-color: var(--accent);
+	.steps li:first-child {
+		border-radius: var(--r-pill) 0 0 var(--r-pill);
+	}
+	.steps li:last-child {
+		border-radius: 0 var(--r-pill) var(--r-pill) 0;
 	}
 	.step {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-3);
+		gap: var(--sp-4);
+		background: var(--surface);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-xl);
+		padding: var(--sp-5);
 	}
 	.step h2 {
 		margin: 0;

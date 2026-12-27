@@ -63,7 +63,6 @@
 		flex-direction: column;
 		gap: var(--sp-2);
 		padding-top: var(--sp-3);
-		border-top: 1px solid var(--line);
 	}
 	p {
 		margin: 0;

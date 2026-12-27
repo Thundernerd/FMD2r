@@ -44,10 +44,7 @@
 
 {#if open && !dismissed}
 	<div class="open-server" role="alert">
-		<span class="text">
-			This server is reachable from other machines and no password is set: anyone who can reach it
-			can use it.
-		</span>
+		<span class="text"> Anyone who can reach this server can use it: no password is set. </span>
 		<a class="link" href="/settings#section-server">Set a password</a>
 		<button class="btn ghost sm" type="button" aria-label="Dismiss" onclick={dismiss}>✕</button>
 	</div>
@@ -62,7 +59,6 @@
 		padding: var(--sp-2) var(--sp-4);
 		background: var(--warn-soft);
 		color: var(--fg);
-		border-bottom: 1px solid var(--warn);
 	}
 	.text {
 		flex: 1 1 240px;

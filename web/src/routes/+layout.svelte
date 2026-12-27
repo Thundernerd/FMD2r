@@ -56,8 +56,10 @@
 	});
 
 	// The Queue page shows the full queue, so the dock would only repeat it; the Settings page
-	// puts its save bar where the dock sits.
-	const showDock = $derived(!['/queue', '/settings'].includes(page.url.pathname));
+	// puts its save bar where the dock sits. With nothing downloading there is nothing to dock.
+	const showDock = $derived(
+		!['/queue', '/settings'].includes(page.url.pathname) && events.queue.active.length > 0
+	);
 
 	async function logout() {
 		await api.logout().catch(() => {});
@@ -106,7 +108,7 @@
 			padding-bottom: var(--sp-6);
 		}
 		.app.with-dock {
-			padding-bottom: 130px;
+			padding-bottom: 150px;
 		}
 	}
 </style>

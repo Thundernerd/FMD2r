@@ -45,12 +45,11 @@
 {:else if modules}
 	<WebsiteSelection {modules} {draft} />
 	{#if !hasWebsite}
-		<p class="small muted">Select at least one website to continue, so Discover has one to list.</p>
+		<p class="small muted">Select at least one website to continue.</p>
 	{/if}
 {:else}
 	<p class="small muted">Loading the websites…</p>
 {/if}
-<p class="small muted">You can change this later in Settings → Websites.</p>
 
 <style>
 	p {

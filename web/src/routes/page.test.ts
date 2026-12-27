@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SvelteURL } from 'svelte/reactivity';
 import { api } from '#lib/app.ts';
+import { page } from '#lib/testing/app.fake.svelte.ts';
 import Library from './+page.svelte';
 
 vi.mock('$app/state', () => import('#lib/testing/app.fake.svelte.ts'));
@@ -19,12 +21,14 @@ vi.mock('#lib/app.ts', async () => {
 });
 
 afterEach(async () => {
+	// The filters stay in the URL.
+	page.url = new SvelteURL('http://fmd2r.test/');
 	await api.patchSettings({ appearance: { library_title: 'website' } });
 });
 
 /** The titles on the cards, in order. */
 async function cardTitles(): Promise<string[]> {
-	const grid = await screen.findByRole('list', { name: 'Favorites' });
+	const grid = await screen.findByRole('list', { name: 'Series' });
 	return within(grid)
 		.getAllByRole('link')
 		.map((card) => card.querySelector('.t')?.textContent ?? '');
@@ -74,7 +78,7 @@ describe('Library selection', () => {
 	it('selects cards instead of opening them, and pauses the selection in one request', async () => {
 		const bulk = vi.spyOn(api, 'bulkUpdateFavorites');
 		render(Library);
-		const grid = await screen.findByRole('list', { name: 'Favorites' });
+		const grid = await screen.findByRole('list', { name: 'Series' });
 		expect(within(grid).getAllByRole('link').length).toBeGreaterThan(0);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Select' }));
@@ -109,7 +113,7 @@ describe('Library selection', () => {
 describe('Library failing series', () => {
 	it('marks a series whose website keeps failing, and lists it under Failing', async () => {
 		render(Library);
-		const grid = await screen.findByRole('list', { name: 'Favorites' });
+		const grid = await screen.findByRole('list', { name: 'Series' });
 		const card = within(grid).getByRole('link', { name: /The Apothecary Diaries/ });
 		expect(within(card).getByText('Not found')).toBeTruthy();
 		const frieren = within(grid).getByRole('link', { name: /Frieren/ });
@@ -121,13 +125,11 @@ describe('Library failing series', () => {
 });
 
 describe('Library chapter counts', () => {
-	it('shows each checked series’ chapter count on its cover, beside its new chapters', async () => {
+	it('shows each checked series’ chapter count under its title, and its new chapters on its cover', async () => {
 		render(Library);
-		const grid = await screen.findByRole('list', { name: 'Favorites' });
+		const grid = await screen.findByRole('list', { name: 'Series' });
 		const card = within(grid).getByRole('link', { name: /Frieren/ });
-		const count = within(card).getByLabelText('142 chapters');
-		expect(count.textContent).toBe('142');
-		expect(count.getAttribute('title')).toBe('142 chapters');
+		expect(within(card).getByText('142 chapters')).toBeTruthy();
 		expect(within(card).getByLabelText('4 new chapters').textContent).toBe('+4');
 	});
 
@@ -142,9 +144,9 @@ describe('Library chapter counts', () => {
 			);
 		try {
 			render(Library);
-			const grid = await screen.findByRole('list', { name: 'Favorites' });
+			const grid = await screen.findByRole('list', { name: 'Series' });
 			const card = within(grid).getByRole('link', { name: /Sakamoto Days/ });
-			expect(within(card).queryByLabelText(/chapters$/)).toBeNull();
+			expect(within(card).queryByText(/chapters$/)).toBeNull();
 		} finally {
 			spy.mockRestore();
 		}
@@ -155,8 +157,9 @@ describe('Library missing-chapter check', () => {
 	it('checks the whole library from the header', async () => {
 		const check = vi.spyOn(api, 'checkFavoritesMissing').mockResolvedValue();
 		render(Library);
-		await screen.findByRole('list', { name: 'Favorites' });
+		await screen.findByRole('list', { name: 'Series' });
 
+		await fireEvent.click(screen.getByRole('button', { name: 'More' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Check missing' }));
 
 		await waitFor(() => expect(check).toHaveBeenCalledTimes(1));
@@ -167,7 +170,7 @@ describe('Library missing-chapter check', () => {
 	it('checks the selected series from the bulk bar', async () => {
 		const check = vi.spyOn(api, 'checkFavoritesMissing').mockResolvedValue();
 		render(Library);
-		const grid = await screen.findByRole('list', { name: 'Favorites' });
+		const grid = await screen.findByRole('list', { name: 'Series' });
 		await fireEvent.click(screen.getByRole('button', { name: 'Select' }));
 		await fireEvent.click(within(grid).getByRole('checkbox', { name: 'Frieren' }));
 		await fireEvent.click(within(grid).getByRole('checkbox', { name: 'Sakamoto Days' }));

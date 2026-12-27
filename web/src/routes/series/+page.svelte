@@ -115,19 +115,24 @@
 		<SeriesHeader {api} bind:series bind:favorite {website} {saveTo} />
 		<SeriesLayout>
 			{#snippet list()}
-				<ChapterList chapters={info.chapters} bind:selected folder={favorite?.save_to} />
+				<ChapterList chapters={info.chapters} bind:selected folder={favorite?.save_to}>
+					{#snippet actions()}
+						<SeenBox {api} series={info} {selected} onmarked={marked} />
+					{/snippet}
+				</ChapterList>
 			{/snippet}
 			{#snippet side()}
-				<DownloadBox
-					{api}
-					series={info}
-					{selected}
-					bind:saveTo
-					{destinations}
-					{format}
-					onqueued={(task) => events.queue.upsert(task)}
-				/>
-				<SeenBox {api} series={info} {selected} onmarked={marked} />
+				<div class="panel">
+					<DownloadBox
+						{api}
+						series={info}
+						{selected}
+						bind:saveTo
+						{destinations}
+						{format}
+						onqueued={(task) => events.queue.upsert(task)}
+					/>
+				</div>
 			{/snippet}
 		</SeriesLayout>
 	{/if}
@@ -136,6 +141,17 @@
 <style>
 	.back {
 		align-self: flex-start;
+		/* Its text lines up with the page below it. */
+		margin-left: calc(-1 * var(--sp-3));
+	}
+	.panel {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-3);
+		background: var(--surface);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
+		padding: var(--sp-4);
 	}
 	.problem {
 		margin: 0;
@@ -143,6 +159,5 @@
 		border-radius: var(--r-lg);
 		background: var(--bad-soft);
 		color: var(--bad);
-		max-width: 65ch;
 	}
 </style>

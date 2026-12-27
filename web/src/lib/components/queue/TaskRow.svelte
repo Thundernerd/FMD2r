@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Menu from '#lib/components/Menu.svelte';
 	import type { Api, TaskAction } from '#lib/api/client.ts';
 	import type { TaskState, TaskSummary } from '#lib/api/types.ts';
 	import { groupOf, moveWaiting, type QueueStore, type WaitingMove } from '#lib/queue.svelte.ts';
@@ -47,6 +48,16 @@
 	);
 	const canStop = $derived(group === 'downloading' || group === 'waiting');
 	const canRedownload = $derived(task.enabled && !task.running && task.status !== 'waiting');
+	/** The state, where the group's heading doesn't already say it. */
+	const badge = $derived(
+		task.status === 'downloading' || task.status === 'waiting' || task.status === 'finished'
+			? null
+			: STATUS[task.status]
+	);
+	/** The chapter being downloaded, without its "(1/2)": the count of chapters says that. */
+	const chapter = $derived(task.chapters.replace(/ \(\d+\/\d+\)$/, ''));
+	/** Whether the task is part-way through a chapter. */
+	const midway = $derived(group === 'downloading' || (group === 'stopped' && task.total > 0));
 	const hasFiles = $derived(task.chapters_done > 0);
 	const website = $derived(websites.get(task.module_id));
 	const atEnd = $derived({
@@ -55,10 +66,10 @@
 	});
 	/** Each move, and the end of the waiting tasks where it can't go further. */
 	const MOVES: { to: WaitingMove; label: string; icon: string; stopsAt: 'first' | 'last' }[] = [
-		{ to: 'top', label: 'Move to top', icon: '⤒', stopsAt: 'first' },
-		{ to: 'up', label: 'Move up', icon: '↑', stopsAt: 'first' },
-		{ to: 'down', label: 'Move down', icon: '↓', stopsAt: 'last' },
-		{ to: 'bottom', label: 'Move to bottom', icon: '⤓', stopsAt: 'last' }
+		{ to: 'top', label: 'Move to top', icon: 'M4 4h8M8 13V7M5 9.5l3-3 3 3', stopsAt: 'first' },
+		{ to: 'up', label: 'Move up', icon: 'M8 13V4M4.5 7.5L8 4l3.5 3.5', stopsAt: 'first' },
+		{ to: 'down', label: 'Move down', icon: 'M8 3v9M4.5 8.5L8 12l3.5-3.5', stopsAt: 'last' },
+		{ to: 'bottom', label: 'Move to bottom', icon: 'M4 12h8M8 3v6M5 6.5l3 3 3-3', stopsAt: 'last' }
 	];
 
 	async function run(action: TaskAction) {
@@ -106,79 +117,41 @@
 </script>
 
 <li class="task status-{task.status}" aria-label={task.title}>
-	<div class="head">
-		<span class="title">{task.title}</span>
-		<span class="badge small">{STATUS[task.status]}</span>
-	</div>
-	<div class="meta small muted">
-		<span>{task.chapters}</span>
-		<span>{task.chapters_done}/{task.chapter_count} chapters</span>
-		{#if task.total > 0}
-			<span class="mono num">{task.done}/{task.total} pages</span>
-		{/if}
-		{#if group === 'downloading'}
-			<span class="mono num">{formatRate(task.bytes_per_sec)}</span>
-		{/if}
-		{#if website}
-			<span>{website}</span>
-		{/if}
-		<span class="mono folder" title="Saved in">{task.save_to}</span>
-	</div>
-	{#if group === 'downloading' || task.total > 0}
-		<div
-			class="bar"
-			role="progressbar"
-			aria-label="Pages of the current chapter"
-			aria-valuemin={0}
-			aria-valuemax={task.total}
-			aria-valuenow={task.done}
-		>
-			<i style:width="{percent(task.done, task.total)}%"></i>
+	<div class="info">
+		<div class="head">
+			<a class="title" href={seriesHref(task)}>{task.title}</a>
+			{#if badge}<span class="state small">{badge}</span>{/if}
 		</div>
-	{/if}
-	{#if task.error}
-		<p class="error small">{task.error}</p>
-	{/if}
+		<div class="meta small muted">
+			{#if midway}<span>{chapter}</span>{/if}
+			<span class="num">{task.chapters_done}/{task.chapter_count} chapters</span>
+			{#if midway && task.total > 0}
+				<span class="num">{task.done}/{task.total} pages</span>
+			{/if}
+			{#if group === 'downloading'}
+				<span class="num">{formatRate(task.bytes_per_sec)}</span>
+			{/if}
+			{#if website}
+				<span>{website}</span>
+			{/if}
+		</div>
+		{#if group === 'downloading'}
+			<div
+				class="bar"
+				role="progressbar"
+				aria-label="Pages of the current chapter"
+				aria-valuemin={0}
+				aria-valuemax={task.total}
+				aria-valuenow={task.done}
+			>
+				<i style:width="{percent(task.done, task.total)}%"></i>
+			</div>
+		{/if}
+		{#if task.error}
+			<p class="error small">{task.error}</p>
+		{/if}
+	</div>
 	<div class="actions">
-		{#if reorderable && task.status === 'waiting'}
-			<span class="moves" role="group" aria-label="Move {task.title}">
-				{#each MOVES as { to, label, icon, stopsAt } (to)}
-					<button
-						class="btn sm ghost"
-						type="button"
-						aria-label={label}
-						title={label}
-						disabled={busy || atEnd[stopsAt]}
-						onclick={() => move(to)}>{icon}</button
-					>
-				{/each}
-			</span>
-		{/if}
-		{#if canStart}
-			<button class="btn sm" type="button" disabled={busy} onclick={() => run('start')}>
-				{task.status === 'failed' ? 'Retry' : 'Start'}
-			</button>
-		{/if}
-		{#if canStop}
-			<button class="btn sm" type="button" disabled={busy} onclick={() => run('stop')}>Stop</button>
-		{/if}
-		{#if hasFiles}
-			<a class="btn sm" href={api.taskFilesUrl(task.id)} download>Get files</a>
-		{/if}
-		{#if canRedownload}
-			<button class="btn sm" type="button" disabled={busy} onclick={() => run('redownload')}>
-				Download again
-			</button>
-		{/if}
-		<button
-			class="btn sm"
-			type="button"
-			disabled={busy}
-			onclick={() => run(task.enabled ? 'disable' : 'enable')}
-		>
-			{task.enabled ? 'Disable' : 'Enable'}
-		</button>
-		<a class="btn sm ghost" href={seriesHref(task)}>Open series</a>
 		{#if confirming}
 			<span class="confirm" role="group" aria-label="Delete {task.title}">
 				<button class="btn sm danger" type="button" disabled={busy} onclick={() => remove(false)}>
@@ -192,14 +165,53 @@
 				</button>
 			</span>
 		{:else}
-			<button
-				class="btn sm ghost"
-				type="button"
-				disabled={busy}
-				onclick={() => (confirming = true)}
-			>
-				Delete…
-			</button>
+			{#if reorderable && task.status === 'waiting'}
+				<span class="moves" role="group" aria-label="Move {task.title}">
+					{#each MOVES as { to, label, icon, stopsAt } (to)}
+						<button
+							class="btn sm ghost move"
+							type="button"
+							aria-label={label}
+							title={label}
+							disabled={busy || atEnd[stopsAt]}
+							onclick={() => move(to)}
+							><svg viewBox="0 0 16 16" aria-hidden="true"><path d={icon} /></svg></button
+						>
+					{/each}
+				</span>
+			{/if}
+			{#if hasFiles}
+				<a class="btn sm" href={api.taskFilesUrl(task.id)} download>Get files</a>
+			{/if}
+			{#if canStart}
+				<button class="btn sm" type="button" disabled={busy} onclick={() => run('start')}>
+					{task.status === 'failed' ? 'Retry' : 'Start'}
+				</button>
+			{/if}
+			{#if canStop}
+				<button class="btn sm" type="button" disabled={busy} onclick={() => run('stop')}
+					>Stop</button
+				>
+			{/if}
+			<Menu small>
+				<span class="folder small muted">Saved in <span class="mono">{task.save_to}</span></span>
+				{#if canRedownload}
+					<button class="btn ghost" type="button" disabled={busy} onclick={() => run('redownload')}>
+						Download again
+					</button>
+				{/if}
+				<button
+					class="btn ghost"
+					type="button"
+					disabled={busy}
+					onclick={() => run(task.enabled ? 'disable' : 'enable')}
+				>
+					{task.enabled ? 'Disable' : 'Enable'}
+				</button>
+				<button class="btn ghost" type="button" disabled={busy} onclick={() => (confirming = true)}>
+					Delete…
+				</button>
+			</Menu>
 		{/if}
 	</div>
 </li>
@@ -207,13 +219,17 @@
 <style>
 	.task {
 		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		padding: 10px 12px;
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
+		align-items: center;
+		gap: var(--sp-2) var(--sp-5);
+		padding: var(--sp-3) var(--sp-4);
 		min-width: 0;
+	}
+	.info {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-1);
 	}
 	.head {
 		display: flex;
@@ -222,65 +238,67 @@
 		min-width: 0;
 	}
 	.title {
-		flex: 1;
 		min-width: 0;
 		font-weight: 600;
+		color: var(--fg);
+		text-decoration: none;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.badge {
+	.title:hover {
+		text-decoration: underline;
+	}
+	.state {
 		flex: none;
-		padding: 1px 8px;
-		border-radius: var(--r-pill);
-		background: var(--idle-soft);
-		color: var(--idle);
-		font-weight: 600;
+		color: var(--muted);
 	}
-	.status-preparing .badge,
-	.status-downloading .badge,
-	.status-converting .badge,
-	.status-compressing .badge {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.status-finished .badge {
-		background: var(--ok-soft);
-		color: var(--ok);
-	}
-	.status-failed .badge {
-		background: var(--bad-soft);
+	.status-failed .state {
 		color: var(--bad);
-	}
-	.status-waiting .badge {
-		background: var(--warn-soft);
-		color: var(--warn);
+		font-weight: 600;
 	}
 	.meta {
 		display: flex;
 		flex-wrap: wrap;
-		column-gap: var(--sp-3);
+		column-gap: var(--sp-4);
 		row-gap: 2px;
 	}
 	.folder {
-		min-width: 0;
-		word-break: break-all;
+		padding: var(--sp-1) var(--sp-3) var(--sp-2);
+		overflow-wrap: anywhere;
 	}
 	.error {
 		margin: 0;
 		color: var(--bad);
 		overflow-wrap: anywhere;
 	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--sp-1);
-	}
+	.actions,
 	.moves,
 	.confirm {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: flex-end;
 		gap: var(--sp-1);
+	}
+	.actions {
+		flex: none;
+		gap: var(--sp-2);
+	}
+	.move {
+		padding: 2px 5px;
+	}
+	.move svg {
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+	}
+	@media (max-width: 860px) {
+		.task {
+			flex-direction: column;
+			align-items: stretch;
+		}
 	}
 	.btn.danger {
 		color: var(--bad);

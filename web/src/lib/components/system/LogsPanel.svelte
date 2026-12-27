@@ -107,19 +107,19 @@
 		/>
 		<div class="actions">
 			{#if view.paused}
-				<button class="btn sm primary" type="button" onclick={() => view.resume()}>
+				<button class="btn primary" type="button" onclick={() => view.resume()}>
 					Resume ({view.pending} new)
 				</button>
 			{:else}
-				<button class="btn sm" type="button" onclick={() => view.pause()}>Pause</button>
+				<button class="btn" type="button" onclick={() => view.pause()}>Pause</button>
 			{/if}
 			<button
-				class="btn sm"
+				class="btn"
 				type="button"
 				onclick={() => copy(view.text(), `${view.shown.length} lines`)}>Copy</button
 			>
 			<a
-				class="btn sm"
+				class="btn"
 				href={api.logsDownloadUrl()}
 				download="fmd2r-logs.jsonl"
 				title="Every log line kept on disk, including those from before the last restart"
@@ -130,7 +130,7 @@
 
 	<div class="frame">
 		<div
-			class="scroller mono"
+			class="scroller scrolls mono"
 			role="log"
 			aria-label="Server log"
 			aria-live="off"
@@ -180,8 +180,11 @@
 	{/if}
 
 	<p class="status small muted" aria-live="polite">
-		{view.shown.length} of {store.logs.lines.length} lines{view.paused ? ' · paused' : ''}
-		{#if copied}· {copied}{/if}
+		{#if copied}
+			{copied}
+		{:else if view.shown.length !== store.logs.lines.length}
+			{view.shown.length} of {store.logs.lines.length} lines
+		{/if}
 	</p>
 	{#if error}
 		<p class="error small" role="alert">{error}</p>
@@ -212,11 +215,11 @@
 	}
 	/* Fill the viewport down to the queue dock (and, on phones, the tab bar). */
 	.scroller {
-		height: calc(100dvh - 440px);
+		height: calc(100dvh - 330px);
 		min-height: 240px;
 		overflow: auto;
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-lg);
 		overscroll-behavior: contain;
 	}
@@ -234,13 +237,12 @@
 		width: 100%;
 		height: 22px;
 		line-height: 22px;
-		padding: 0 var(--sp-2);
+		padding: 0 var(--sp-3);
 		display: flex;
-		gap: var(--sp-2);
+		gap: var(--sp-3);
 		white-space: nowrap;
 		overflow: hidden;
 		border: 0;
-		border-left: 3px solid transparent;
 		background: transparent;
 		font: inherit;
 		text-align: left;
@@ -249,7 +251,7 @@
 		background: var(--surface-2);
 	}
 	.row.selected {
-		background: var(--accent-soft);
+		background: var(--surface-2);
 	}
 	.row > span {
 		flex: none;
@@ -264,18 +266,11 @@
 		width: 5ch;
 		font-weight: 500;
 	}
-	.module {
-		color: var(--accent);
-	}
 	.lvl-error {
-		border-left-color: var(--bad);
 		background: var(--bad-soft);
 	}
 	.lvl-error .level {
 		color: var(--bad);
-	}
-	.lvl-warn {
-		border-left-color: var(--warn);
 	}
 	.lvl-warn .level {
 		color: var(--warn);
@@ -304,9 +299,9 @@
 		gap: var(--sp-2);
 		align-items: flex-start;
 		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--r);
-		padding: var(--sp-2);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
+		padding: var(--sp-3);
 	}
 	.detail pre {
 		flex: 1;
@@ -324,7 +319,7 @@
 	/* Phones: drop the target column so the message keeps some room. */
 	@media (min-width: 861px) {
 		.scroller {
-			height: calc(100dvh - 420px);
+			height: calc(100dvh - 270px);
 		}
 	}
 	@media (max-width: 600px) {

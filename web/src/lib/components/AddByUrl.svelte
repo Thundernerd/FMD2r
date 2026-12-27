@@ -20,7 +20,7 @@
 		try {
 			const series = await api.resolveUrl(value);
 			if (!series) {
-				error = 'No module handles this URL.';
+				error = 'FMD2r doesn’t support this website.';
 				return;
 			}
 			url = '';
@@ -43,7 +43,7 @@
 		bind:value={url}
 		oninput={() => (error = null)}
 	/>
-	<button class="btn primary" type="submit" disabled={busy}>Add</button>
+	<button class="btn" type="submit" disabled={busy}>Add</button>
 	{#if error}
 		<p class="error" role="alert">{error}</p>
 	{/if}
@@ -56,7 +56,7 @@
 		display: flex;
 		gap: 6px;
 		min-width: 0;
-		max-width: 460px;
+		max-width: 400px;
 	}
 	.add .input {
 		flex: 1;

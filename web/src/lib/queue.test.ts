@@ -60,7 +60,7 @@ describe('queue store', () => {
 		expect(store.groups.map((g) => [g.label, titles(g.tasks)])).toEqual([
 			['Downloading', ['Kagurabachi', 'Omniscient Reader']],
 			['Waiting', ['Blue Lock']],
-			['Stopped / failed', ['Apothecary Diaries', 'Vagabond']],
+			['Stopped or failed', ['Apothecary Diaries', 'Vagabond']],
 			['Finished', ['Blame!']]
 		]);
 		expect(store.counts).toEqual({ downloading: 2, waiting: 1, stopped: 2, finished: 1 });
@@ -76,7 +76,7 @@ describe('queue store', () => {
 
 		store.filter.text = '';
 		store.filter.status = 'stopped';
-		expect(store.groups.map((g) => g.label)).toEqual(['Stopped / failed']);
+		expect(store.groups.map((g) => g.label)).toEqual(['Stopped or failed']);
 		// Counts keep every group so the status chips can show them.
 		expect(store.counts.finished).toBe(1);
 

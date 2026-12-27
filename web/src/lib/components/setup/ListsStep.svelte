@@ -86,8 +86,7 @@
 </script>
 
 <p>
-	A ready-made list holds every title of a website, so Discover can search it. Discover needs one
-	per website; getting it here saves fetching each one there.
+	Discover needs a list of each website's titles. Get ready-made ones here, or later in Discover.
 </p>
 
 {#if loadFailed}
@@ -119,7 +118,7 @@
 						{/if}
 					</div>
 				{:else if event?.kind === 'finished'}
-					<p class="small ok" role="status">Imported {event.titles ?? 0} titles.</p>
+					<p class="small muted" role="status">Imported {event.titles ?? 0} titles.</p>
 				{:else if event?.kind === 'failed'}
 					<div class="failed small" role="alert">
 						<p class="bad">{listFailedText(module, event.reason, event.job)}</p>
@@ -133,9 +132,9 @@
 					<p class="small muted" role="status">Cancelled.</p>
 				{:else if module.list_size}
 					<span class="small muted">
-						<span class="num">{module.list_size.toLocaleString('en')}</span> titles · {listUpdatedText(
+						<span class="num">{module.list_size.toLocaleString('en')}</span> titles, {listUpdatedText(
 							module
-						)}
+						).toLowerCase()}
 					</span>
 				{:else}
 					<span class="small muted">No list yet.</span>
@@ -161,8 +160,6 @@
 {:else}
 	<p class="small muted">Loading the websites…</p>
 {/if}
-
-<p class="small muted">You can get or update lists later in Discover.</p>
 
 <style>
 	p {
@@ -191,9 +188,6 @@
 	.grow {
 		flex: 1;
 		min-width: 0;
-	}
-	.ok {
-		color: var(--ok);
 	}
 	.bad {
 		color: var(--bad);

@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const group = (page: Page, name: string) =>
-	page.getByRole('region', { name: new RegExp(`^${name.replace('/', '\\/')} \\d+$`) });
+const group = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 
 test('tasks render in their status groups', async ({ page }) => {
 	await page.goto('/queue');
@@ -9,8 +8,8 @@ test('tasks render in their status groups', async ({ page }) => {
 	await expect(group(page, 'Downloading').getByRole('listitem')).toHaveCount(2);
 	await expect(group(page, 'Downloading')).toContainText('Kagurabachi');
 	await expect(group(page, 'Waiting')).toContainText('Blue Lock');
-	await expect(group(page, 'Stopped / failed')).toContainText('The Apothecary Diaries');
-	await expect(group(page, 'Stopped / failed')).toContainText('HTTP 403');
+	await expect(group(page, 'Stopped or failed')).toContainText('The Apothecary Diaries');
+	await expect(group(page, 'Stopped or failed')).toContainText('HTTP 403');
 	await expect(group(page, 'Finished')).toContainText('Frieren');
 	await expect(page.getByRole('button', { name: 'Finished 2' })).toBeVisible();
 });
@@ -20,7 +19,7 @@ test('the stop button stops a downloading task', async ({ page }) => {
 	const row = group(page, 'Downloading').getByRole('listitem', { name: 'Kagurabachi' });
 	await row.getByRole('button', { name: 'Stop' }).click();
 
-	const stopped = group(page, 'Stopped / failed').getByRole('listitem', { name: 'Kagurabachi' });
+	const stopped = group(page, 'Stopped or failed').getByRole('listitem', { name: 'Kagurabachi' });
 	await expect(stopped).toContainText('Stopped');
 	await expect(stopped.getByRole('button', { name: 'Start' })).toBeVisible();
 });
@@ -43,11 +42,18 @@ test('the history filter narrows by text and status', async ({ page }) => {
 	await page.getByRole('button', { name: /^Finished \d+$/ }).click();
 	await expect(page.getByRole('region', { name: /^Downloading/ })).toHaveCount(0);
 	await expect(group(page, 'Finished').getByRole('listitem')).toHaveCount(2);
+
+	// The filter is in the URL, so a reload keeps it.
+	await expect(page).toHaveURL('/queue?status=finished');
+	await page.reload();
+	await expect(group(page, 'Finished').getByRole('listitem')).toHaveCount(2);
+	await expect(group(page, 'Downloading')).toHaveCount(0);
 });
 
 test('deleting a task asks whether to keep its files', async ({ page }) => {
 	await page.goto('/queue');
 	const row = page.getByRole('listitem', { name: 'Sakamoto Days' });
+	await row.getByRole('button', { name: 'More' }).click();
 	await row.getByRole('button', { name: 'Delete…' }).click();
 	await row.getByRole('button', { name: 'Delete with files' }).click();
 	await expect(page.getByRole('listitem', { name: 'Sakamoto Days' })).toHaveCount(0);
@@ -111,7 +117,7 @@ test('the Finished group sorts newest first, and remembers oldest first across a
 
 test('Move to top puts a waiting task first', async ({ page }) => {
 	await page.goto('/queue');
-	const stopped = group(page, 'Stopped / failed');
+	const stopped = group(page, 'Stopped or failed');
 	await stopped
 		.getByRole('listitem', { name: 'The Apothecary Diaries' })
 		.getByRole('button', { name: 'Retry' })

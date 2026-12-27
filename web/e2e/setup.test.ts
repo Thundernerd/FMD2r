@@ -330,7 +330,7 @@ test('an FMD2 import during setup brings its settings to the later steps', async
 	await page.goto('/');
 	await page.getByRole('button', { name: 'Next' }).click();
 	const step = page.getByRole('region', { name: 'Import from FMD2' });
-	await expect(step.getByText('Coming from FMD2? Import your library and settings.')).toBeVisible();
+	await expect(step.getByText('Coming from Free Manga Downloader 2')).toBeVisible();
 
 	await step.getByRole('button', { name: 'Import' }).click();
 	await step.getByLabel('FMD2 userdata folder, zipped').setInputFiles(USERDATA_ZIP);
@@ -377,7 +377,7 @@ test('an FMD2 import during setup brings its settings to the later steps', async
 
 	await page.getByRole('button', { name: 'Finish' }).click();
 	await expect(
-		page.getByRole('list', { name: 'Favorites' }).getByRole('link', { name: /One Piece/ })
+		page.getByRole('list', { name: 'Series' }).getByRole('link', { name: /One Piece/ })
 	).toBeVisible();
 });
 

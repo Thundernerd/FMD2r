@@ -1,5 +1,5 @@
 import type { FacetValue, FavoriteView } from '#lib/api/types.ts';
-import { FORMAT, UNKNOWN, type Tri } from '#lib/discover/filters.ts';
+import { FORMAT, UNKNOWN, genreList, genresIn, type Tri } from '#lib/discover/filters.ts';
 
 export type Chip = 'all' | 'new' | 'ongoing' | 'completed' | 'disabled' | 'failing';
 
@@ -49,6 +49,33 @@ export const emptyFilters = (): LibraryFilters => ({
 	format: '',
 	sort: 'library'
 });
+
+/** The filters as the Library's query string (without `?`); empty for no filters. */
+export function libraryQuery(filters: LibraryFilters): string {
+	const values: Record<string, string> = {
+		q: filters.q.trim(),
+		show: filters.chip === 'all' ? '' : filters.chip,
+		website: filters.website,
+		format: filters.format,
+		tags_include: genresIn(filters.tags, 'include'),
+		tags_exclude: genresIn(filters.tags, 'exclude'),
+		sort: filters.sort === 'library' ? '' : filters.sort
+	};
+	return new URLSearchParams(Object.entries(values).filter(([, value]) => value)).toString();
+}
+
+/** The filters in a query string written by {@link libraryQuery}; unknown values are dropped. */
+export function libraryFiltersFromQuery(query: Pick<URLSearchParams, 'get'>): LibraryFilters {
+	const filters = emptyFilters();
+	filters.q = query.get('q') ?? '';
+	filters.chip = CHIPS.find((c) => c.id === query.get('show'))?.id ?? 'all';
+	filters.website = query.get('website') ?? '';
+	filters.format = query.get('format') ?? '';
+	for (const tag of genreList(query.get('tags_include'))) filters.tags[tag] = 'include';
+	for (const tag of genreList(query.get('tags_exclude'))) filters.tags[tag] = 'exclude';
+	filters.sort = SORTS.find((s) => s.id === query.get('sort'))?.id ?? 'library';
+	return filters;
+}
 
 const matchesChip = (f: FavoriteView, chip: Chip): boolean => {
 	switch (chip) {

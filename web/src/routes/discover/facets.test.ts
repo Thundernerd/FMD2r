@@ -41,7 +41,7 @@ describe('Discover with the MangaBaka database', () => {
 		render(Discover);
 
 		const metadata = await screen.findByRole('group', { name: 'Metadata filters' });
-		expect(within(metadata).getByText('From MangaBaka.')).toBeTruthy();
+		expect(within(metadata).getByTitle('From MangaBaka')).toBeTruthy();
 		expect(await within(metadata).findByRole('combobox', { name: 'Format' })).toBeTruthy();
 		expect(within(metadata).getByRole('combobox', { name: 'Publication' })).toBeTruthy();
 		expect(within(metadata).queryByRole('link')).toBeNull();

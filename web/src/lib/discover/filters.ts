@@ -65,7 +65,7 @@ export function cycle(state: Tri): Tri {
 	return state === 'ignore' ? 'include' : state === 'include' ? 'exclude' : 'ignore';
 }
 
-const genresIn = (genres: Record<string, Tri>, state: Tri): string =>
+export const genresIn = (genres: Record<string, Tri>, state: Tri): string =>
 	Object.entries(genres)
 		.filter(([, s]) => s === state)
 		.map(([genre]) => genre)
@@ -95,7 +95,7 @@ export function facetQuery(filters: Filters): FacetQuery {
 }
 
 /** The names in a comma-separated genre list, without empty ones. */
-const genreList = (value: string | null): string[] =>
+export const genreList = (value: string | null): string[] =>
 	(value ?? '').split(',').filter((genre) => genre !== '');
 
 /** `value` when `labels` names it or it is `extra`; else empty. */

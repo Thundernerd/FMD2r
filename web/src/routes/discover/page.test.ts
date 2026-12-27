@@ -100,7 +100,7 @@ describe('Discover', () => {
 		render(Discover);
 
 		const website = await screen.findByRole('group', { name: 'Website filters' });
-		expect(within(website).getByText('From each website’s list.')).toBeTruthy();
+		expect(within(website).getByTitle('From each website’s list')).toBeTruthy();
 		expect(within(website).getByRole('combobox', { name: 'Status' })).toBeTruthy();
 		expect(await within(website).findByRole('group', { name: 'Genres' })).toBeTruthy();
 	});

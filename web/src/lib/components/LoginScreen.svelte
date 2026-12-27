@@ -29,8 +29,7 @@
 
 <div class="screen">
 	<form class="card" aria-labelledby="login-title" onsubmit={submit}>
-		<p class="brand">FMD2r</p>
-		<h2 id="login-title" class="title">Log in</h2>
+		<h2 id="login-title" class="title">Log in to FMD2r</h2>
 		<label class="field">
 			<span class="label">Password</span>
 			<input
@@ -64,18 +63,12 @@
 		gap: var(--sp-3);
 		padding: var(--sp-5);
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-xl);
 		box-shadow: var(--shadow);
 	}
-	.brand {
-		margin: 0;
-		font: 800 var(--fs-title) var(--f-display);
-		letter-spacing: -0.02em;
-	}
 	.title {
-		margin: 0;
-		font-size: var(--fs-lg);
+		font-size: var(--fs-title);
 	}
 	.field {
 		display: flex;
@@ -94,7 +87,6 @@
 		font-size: var(--fs-sm);
 	}
 	.submit {
-		justify-content: center;
 		padding: 8px 10px;
 	}
 </style>

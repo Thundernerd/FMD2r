@@ -27,7 +27,7 @@ describe('WebsiteSelection', () => {
 		renderSelection(['mangadex', 'gone']);
 		expect(box('MangaDex').checked).toBe(true);
 		expect(box('Webtoons').checked).toBe(false);
-		expect(screen.getByText('1 of 4 websites selected')).toBeTruthy();
+		expect(screen.getByText('1 of 4 selected')).toBeTruthy();
 	});
 
 	it('updates the draft from a checkbox', async () => {

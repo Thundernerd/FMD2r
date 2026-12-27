@@ -12,7 +12,7 @@ import type {
 export const GROUPS: { key: TaskGroup; label: string }[] = [
 	{ key: 'downloading', label: 'Downloading' },
 	{ key: 'waiting', label: 'Waiting' },
-	{ key: 'stopped', label: 'Stopped / failed' },
+	{ key: 'stopped', label: 'Stopped or failed' },
 	{ key: 'finished', label: 'Finished' }
 ];
 

@@ -15,9 +15,9 @@
 	/** FMD2's account list captions (mangadownloader/forms/frmAccountManager.pas:78-81). */
 	const STATUS_TEXT: Record<AccountState, string> = {
 		unknown: 'Unknown',
-		checking: 'Checking',
-		valid: 'OK',
-		invalid: 'Invalid'
+		checking: 'Checking…',
+		valid: 'Logged in',
+		invalid: 'Login failed'
 	};
 
 	let accounts = $state<AccountInfo[] | null>(null);
@@ -130,7 +130,7 @@
 		<p class="small muted">No loaded module supports accounts.</p>
 	{:else}
 		{#each groups as group (group.category)}
-			<h3 class="category small muted">{group.category}</h3>
+			<h3 class="category small">{group.category}</h3>
 			<ul class="list" aria-label={group.category}>
 				{#each group.modules as entry (entry.account.module)}
 					{@const account = entry.account}
@@ -145,8 +145,10 @@
 								/>
 								<span class="name">{moduleLabel(entry, repeated)}</span>
 							</label>
-							<span class="user small muted">{account.username || 'No username'}</span>
-							<span class="chip small status-{account.status}">{STATUS_TEXT[account.status]}</span>
+							<span class="user small muted">{account.username}</span>
+							{#if account.status !== 'unknown'}
+								<span class="small status-{account.status}">{STATUS_TEXT[account.status]}</span>
+							{/if}
 							<div class="actions">
 								<button
 									class="btn sm"
@@ -155,7 +157,7 @@
 									onclick={() => edit(account)}>Edit</button
 								>
 								<button
-									class="btn sm primary"
+									class="btn sm"
 									type="button"
 									disabled={busy === account.module || account.status === 'checking'}
 									onclick={() => login(account.module)}>Log in</button
@@ -229,10 +231,6 @@
 		flex-direction: column;
 		gap: var(--sp-2);
 		padding: var(--sp-2) 0;
-		border-bottom: 1px solid var(--line);
-	}
-	.row:last-child {
-		border-bottom: none;
 	}
 	.head {
 		display: flex;
@@ -243,8 +241,8 @@
 	.enabled {
 		display: flex;
 		align-items: center;
-		gap: var(--sp-1);
-		font-weight: 600;
+		gap: var(--sp-2);
+		font-weight: 500;
 	}
 	.user {
 		flex: 1;
@@ -253,26 +251,13 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.chip {
-		border-radius: var(--r-pill);
-		padding: 1px 8px;
-		border: 1px solid var(--line);
-		background: var(--surface-2);
-	}
-	.status-valid {
-		background: var(--ok-soft);
-		border-color: var(--ok);
-		color: var(--ok);
+	.status-valid,
+	.status-checking {
+		color: var(--muted);
 	}
 	.status-invalid {
-		background: var(--bad-soft);
-		border-color: var(--bad);
 		color: var(--bad);
-	}
-	.status-checking {
-		background: var(--warn-soft);
-		border-color: var(--warn);
-		color: var(--warn);
+		font-weight: 600;
 	}
 	.actions {
 		display: flex;
