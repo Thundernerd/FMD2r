@@ -627,7 +627,7 @@
 		.toc {
 			flex-basis: auto;
 			/* Below the sticky top bar. */
-			top: calc(var(--safe-top) + var(--top-bar-h));
+			top: calc(var(--safe-top) + 53px);
 			z-index: 10;
 			background: var(--bg);
 			padding: var(--sp-2) 0;
@@ -640,7 +640,7 @@
 			width: 100%;
 		}
 		.card {
-			scroll-margin-top: calc(var(--top-bar-h) + 67px);
+			scroll-margin-top: 120px;
 		}
 	}
 	@media (min-width: 861px) {

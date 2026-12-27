@@ -50,7 +50,7 @@
 		border-bottom: 1px solid var(--edge);
 		display: flex;
 		align-items: center;
-		gap: var(--sp-3);
+		gap: var(--sp-2);
 		padding: 10px var(--sp-4);
 	}
 	.brand {
@@ -102,31 +102,14 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
-		gap: var(--sp-3);
-	}
-
-	/* Narrow phones: beside the name, the Inbox and Log out the URL field would cut off its
-	   placeholder, so it takes the line below them. `--top-bar-h` (tokens.css) follows this. */
-	@media (max-width: 560px) {
-		.top {
-			flex-wrap: wrap;
-			row-gap: var(--sp-2);
-		}
-		.brand {
-			margin-right: auto;
-		}
-		.actions {
-			display: contents;
-		}
-		.actions > :global(form) {
-			order: 1;
-			flex: 1 0 100%;
-			max-width: none;
-		}
+		gap: var(--sp-2);
 	}
 
 	/* Desktop: the nav sits in the top bar as text. */
 	@media (min-width: 861px) {
+		.actions {
+			gap: var(--sp-3);
+		}
 		.top {
 			gap: 18px;
 			padding: 10px var(--sp-5);
