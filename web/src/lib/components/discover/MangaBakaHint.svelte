@@ -29,8 +29,7 @@
 {#if status?.available && !status.downloaded && !dismissed}
 	<div class="hint" role="note">
 		<p class="small">
-			Get formats, publication status and descriptions for list titles from MangaBaka (~390 MB
-			download).
+			Add formats, publication status and descriptions to these titles (390 MB download).
 			<a href="/settings#section-metadata">Set up the MangaBaka database</a>
 		</p>
 		<button class="btn ghost sm" type="button" aria-label="Dismiss" onclick={dismiss}>✕</button>
@@ -40,12 +39,12 @@
 <style>
 	.hint {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		gap: var(--sp-2);
 		padding: var(--sp-2) var(--sp-3);
-		border: 1px solid var(--line);
-		border-radius: var(--r);
-		background: var(--accent-soft);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
+		background: var(--surface);
 	}
 	p {
 		flex: 1;

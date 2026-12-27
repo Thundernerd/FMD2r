@@ -267,7 +267,9 @@ async function toPassword(page: Page) {
 	await expect(page.getByRole('heading', { level: 2, name: 'Password' })).toBeVisible();
 }
 
-test('an open server can set a password during setup without logging out', async ({ page }) => {
+test('an open server can set a password during setup without logging out', async ({
+	page
+}, info) => {
 	await freshInstall(page);
 	await openServer(page);
 	await page.goto('/');
@@ -283,6 +285,7 @@ test('an open server can set a password during setup without logging out', async
 	await expect(page.getByRole('heading', { level: 1, name: 'Library' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Log in' })).toHaveCount(0);
 	await expect(banner(page)).toHaveCount(0);
+	if (info.project.name === 'phone') await page.getByRole('link', { name: 'Settings' }).click();
 	await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
 });
 
@@ -330,7 +333,7 @@ test('an FMD2 import during setup brings its settings to the later steps', async
 	await page.goto('/');
 	await page.getByRole('button', { name: 'Next' }).click();
 	const step = page.getByRole('region', { name: 'Import from FMD2' });
-	await expect(step.getByText('Coming from FMD2? Import your library and settings.')).toBeVisible();
+	await expect(step.getByText('Coming from Free Manga Downloader 2')).toBeVisible();
 
 	await step.getByRole('button', { name: 'Import' }).click();
 	await step.getByLabel('FMD2 userdata folder, zipped').setInputFiles(USERDATA_ZIP);
@@ -377,7 +380,7 @@ test('an FMD2 import during setup brings its settings to the later steps', async
 
 	await page.getByRole('button', { name: 'Finish' }).click();
 	await expect(
-		page.getByRole('list', { name: 'Favorites' }).getByRole('link', { name: /One Piece/ })
+		page.getByRole('list', { name: 'Series' }).getByRole('link', { name: /One Piece/ })
 	).toBeVisible();
 });
 

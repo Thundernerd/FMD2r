@@ -54,7 +54,7 @@ describe('DownloadBox', () => {
 		flushSync();
 
 		expect(document.querySelector('.summary')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-			'3 chapters selected · 2 seen before'
+			'3 chapters selected (2 seen before)'
 		);
 	});
 });

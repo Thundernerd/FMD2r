@@ -94,10 +94,7 @@
 </script>
 
 <dialog class="dialog" bind:this={dialog} aria-labelledby="{uid}-title" {onclose}>
-	<header>
-		<h2 id="{uid}-title">Download folder</h2>
-		<button class="btn ghost sm" type="button" onclick={() => dialog?.close()}>Close</button>
-	</header>
+	<h2 id="{uid}-title">Download folder</h2>
 	<p class="small muted">
 		Where new chapters of <b>{favorite.title}</b> are downloaded.
 		{#if moveFiles}
@@ -143,37 +140,10 @@
 </dialog>
 
 <style>
-	.dialog {
-		width: min(520px, calc(100vw - 32px));
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		background: var(--surface);
-		color: var(--fg);
-		box-shadow: var(--shadow);
-		padding: var(--sp-4);
-	}
-	.dialog[open] {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-3);
-	}
 	.check {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-2);
-	}
-	.dialog::backdrop {
-		background: var(--scrim);
-	}
-	header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--sp-2);
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--fs-lg);
 	}
 	p {
 		margin: 0;

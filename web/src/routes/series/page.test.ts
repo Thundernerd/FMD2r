@@ -250,7 +250,7 @@ describe('marking chapters seen by hand', () => {
 		[...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)?.click();
 	const seenMarks = () =>
 		[...document.querySelectorAll('section[aria-label="Chapters"] li')].filter((li) =>
-			li.textContent?.includes('✓ seen')
+			li.textContent?.includes('Seen')
 		).length;
 
 	it('removes the marks of the selected chapters with "Mark unseen"', async () => {
@@ -269,7 +269,7 @@ describe('marking chapters seen by hand', () => {
 			seen: false
 		});
 		expect(seenMarks()).toBe(0);
-		expect(document.body.textContent).toContain('3 · 0 seen');
+		expect(document.body.textContent).toContain('3 (0 seen)');
 	});
 
 	it('marks the selected chapters with "Mark seen"', async () => {
@@ -286,6 +286,6 @@ describe('marking chapters seen by hand', () => {
 			seen: true
 		});
 		expect(seenMarks()).toBe(3);
-		expect(document.body.textContent).toContain('3 · 3 seen');
+		expect(document.body.textContent).toContain('3 (3 seen)');
 	});
 });

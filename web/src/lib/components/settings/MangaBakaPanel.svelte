@@ -17,18 +17,18 @@
 
 <div class="panel">
 	<p class="small muted">
-		A local copy of <a href="https://mangabaka.org" target="_blank" rel="noreferrer">MangaBaka</a>’s
-		database gives list titles a format, a publication status and descriptions, matched offline: no
-		title leaves this server. Nothing is downloaded until you ask; the download is about 390 MB.
+		<a href="https://mangabaka.org" target="_blank" rel="noreferrer">MangaBaka</a> adds formats, statuses
+		and descriptions to series. The database is matched on this server: no title leaves it. It is about
+		390 MB.
 	</p>
 	{#if mangabaka.status}
 		{@const status = mangabaka.status}
 		{#if status.downloaded && status.built_at}
 			<p class="state">
 				<span>Built {date(status.built_at)}</span>
-				{#if status.bytes != null}<span class="muted">· {megabytes(status.bytes)}</span>{/if}
+				{#if status.bytes != null}<span class="muted">{megabytes(status.bytes)}</span>{/if}
 				{#if status.next_refresh}
-					<span class="muted small">· next update {date(status.next_refresh)}</span>
+					<span class="muted">Next update {date(status.next_refresh)}</span>
 				{/if}
 			</p>
 		{:else}
@@ -78,7 +78,6 @@
 		flex-direction: column;
 		gap: var(--sp-3);
 		padding-top: var(--sp-3);
-		border-top: 1px solid var(--line);
 	}
 	p {
 		margin: 0;
@@ -86,7 +85,7 @@
 	.state {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--sp-1);
+		gap: var(--sp-1) var(--sp-4);
 		align-items: baseline;
 	}
 	.actions {

@@ -87,7 +87,7 @@ describe('the setup password step', () => {
 
 	it('explains why it is there', async () => {
 		await atPasswordStep();
-		expect(screen.getByText(/reachable from other machines/)).toBeTruthy();
+		expect(screen.getByText(/Other machines can reach this server/)).toBeTruthy();
 	});
 
 	it('keeps Next disabled until the confirmation matches the password', async () => {

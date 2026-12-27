@@ -30,11 +30,10 @@
 </script>
 
 {#if isSet}
-	<p>A password is set now. Enter a new one to change it, or go on to the finish.</p>
+	<p>A password is set now. Enter a new one to change it.</p>
 {:else}
 	<p>
-		This server is reachable from other machines and no password is set: anyone who can reach it can
-		use it. Set a password to keep them out.
+		Other machines can reach this server. Without a password, anyone who can reach it can use it.
 	</p>
 {/if}
 <label class="field">
@@ -47,9 +46,6 @@
 </label>
 {#if confirmation !== '' && password !== confirmation}
 	<p class="small mismatch">The passwords don't match.</p>
-{/if}
-{#if !isSet}
-	<p class="small muted">Skip leaves the server open; Settings can set a password later.</p>
 {/if}
 
 <style>

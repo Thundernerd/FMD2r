@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { api, events } from '#lib/app.ts';
 	import AboutPanel from '#lib/components/system/AboutPanel.svelte';
 	import JobsPanel from '#lib/components/system/JobsPanel.svelte';
@@ -11,7 +13,11 @@
 	] as const;
 	type Tab = (typeof TABS)[number]['id'];
 
-	let tab = $state<Tab>('logs');
+	/** The tab in the URL (`?tab=`), so a link opens it and Back returns to the one before. */
+	const tab = $derived<Tab>(
+		TABS.find((t) => t.id === page.url.searchParams.get('tab'))?.id ?? 'logs'
+	);
+	const show = (id: Tab) => goto(id === 'logs' ? '/system' : `/system?tab=${id}`, { reset: false });
 	let tablist: HTMLElement | undefined = $state();
 
 	/** Arrow keys move between tabs (WAI-ARIA tabs pattern). */
@@ -21,7 +27,7 @@
 		const index = TABS.findIndex((t) => t.id === tab);
 		const next = TABS[(index + step + TABS.length) % TABS.length];
 		if (!next) return;
-		tab = next.id;
+		void show(next.id);
 		tablist?.querySelector<HTMLElement>(`#tab-${next.id}`)?.focus();
 	}
 </script>
@@ -48,7 +54,7 @@
 				aria-selected={tab === t.id}
 				aria-controls="panel-{t.id}"
 				tabindex={tab === t.id ? 0 : -1}
-				onclick={() => (tab = t.id)}>{t.label}</button
+				onclick={() => show(t.id)}>{t.label}</button
 			>
 		{/each}
 	</div>
@@ -77,7 +83,6 @@
 		color: var(--muted);
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;
-		font-weight: 500;
 	}
 	.tab[aria-selected='true'] {
 		color: var(--fg);

@@ -2,7 +2,7 @@
 
 The FMD2r web UI: a SvelteKit (Svelte 5, TypeScript strict) single-page app built with `@sveltejs/adapter-static`. `npm run build` writes it to `build/`, which `fmd-server` (T21) embeds and serves with `index.html` as the fallback for every route.
 
-Layout follows prototype variant B "Library" (https://claude.ai/artifact/As3XTN7NjxM8ydAP9oEcqL): a top bar with the main nav, the add-by-URL field and the inbox, and a queue dock at the bottom. Styles are mobile-first: phones get a bottom tab bar, and from 861px up the main nav moves into the top bar.
+Layout follows prototype variant B "Library" (https://claude.ai/artifact/As3XTN7NjxM8ydAP9oEcqL): a top bar with the main nav, the add-by-URL field and the inbox, and a queue dock at the bottom while something downloads. Styles are mobile-first: phones get a bottom tab bar, and from 861px up the main nav moves into the top bar.
 
 "Add to Home Screen" installs it as an app (`static/manifest.webmanifest`, linked from `src/app.html`): its own icon and name, opening full-screen on the Library. The PNG icons in `static/` are rendered from `static/favicon.svg` by `../scripts/app-icons.sh`; rerun it after changing the favicon. The manifest's `background_color` and `theme_color` copy the default theme's light `--bg` (`src/lib/styles/tokens.css`), so change them with it. There's no service worker, so the app still needs the server.
 
@@ -47,7 +47,7 @@ A mock-mode build goes to `.svelte-kit/build-mock/`, never to `build/`, so it ca
 - `../openapi.json` is the server contract, generated from fmd-server with utoipa: `scripts/export-openapi.sh` writes it (the server also serves it at `/api/openapi.json`). Re-export it whenever an endpoint changes, run `npm run gen:api`, and commit both the document and the regenerated `src/lib/api/schema.d.ts`. Don't hand-write request or response types.
 - `src/lib/api/client.ts` wraps the generated `openapi-fetch` client behind the `Api` interface that pages use.
 - `src/lib/events.svelte.ts` holds live state from the SSE stream (`task.*`, `inbox.new`, `job.state`, `log` frames) and reconnects with exponential backoff (1 s doubling to 30 s).
-- `src/lib/queue.svelte.ts` is the download queue the Queue page and the queue dock share: the task list from `GET /api/tasks`, patched by `task.progress`/`task.status` frames and refetched (debounced) when a frame mentions an unknown task, the order changes, or the stream reconnects. It also groups and filters the tasks and keeps the speed history for the graphs.
+- `src/lib/queue.svelte.ts` is the download queue the Queue page and the queue dock share: the task list from `GET /api/tasks`, patched by `task.progress`/`task.status` frames and refetched (debounced) when a frame mentions an unknown task, the order changes, or the stream reconnects. It also groups and filters the tasks.
 - `src/lib/app.ts` wires both to the real server or to the mock.
 
 ## Imports

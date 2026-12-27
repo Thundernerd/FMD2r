@@ -26,6 +26,7 @@ body {
 	background: var(--bg);
 	color: var(--fg);
 	font: var(--fs-md) / var(--lh) var(--f-body);
+	accent-color: var(--accent);
 }
 button,
 input,
@@ -66,20 +67,21 @@ a {
 	font-size: var(--fs-sm);
 }
 .label {
-	font-size: var(--fs-xs);
-	text-transform: uppercase;
-	letter-spacing: 0.07em;
+	font-size: var(--fs-sm);
 	color: var(--muted);
-	font-weight: 600;
+	font-weight: 500;
 }
 .btn {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 	gap: var(--sp-1);
-	border: 1px solid var(--line);
-	background: var(--surface);
+	min-height: 32px;
+	border: 1px solid var(--edge);
+	/* A tint of the text colour, so it shows on the page and on a panel alike. */
+	background: color-mix(in srgb, var(--fg) 7%, transparent);
 	border-radius: var(--r);
-	padding: 5px 10px;
+	padding: 4px 11px;
 	font-size: var(--fs-ui);
 	white-space: nowrap;
 	text-decoration: none;
@@ -100,7 +102,8 @@ a {
 	background: transparent;
 }
 .btn.sm {
-	padding: 2px 7px;
+	min-height: 26px;
+	padding: 2px 8px;
 	font-size: var(--fs-sm);
 }
 .btn:disabled {
@@ -111,8 +114,58 @@ a {
 	border: 1px solid var(--line);
 	background: var(--surface);
 	border-radius: var(--r);
-	padding: 5px 9px;
+	padding: 4px 9px;
+	min-height: 32px;
 	min-width: 0;
+}
+/* A filter that is on or off. */
+.chip {
+	border: 1px solid var(--edge);
+	background: color-mix(in srgb, var(--fg) 7%, transparent);
+	color: var(--fg);
+	border-radius: var(--r-pill);
+	padding: 3px 11px;
+	font-size: var(--fs-sm);
+	cursor: pointer;
+}
+.chip:hover {
+	background: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+.chip[aria-pressed='true'] {
+	background: var(--fg);
+	color: var(--bg);
+}
+/* Lists that scroll inside the page: a thin scrollbar in the theme's colours. */
+.scrolls {
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
+}
+.dialog {
+	width: min(var(--dialog-w, 520px), calc(100vw - 32px));
+	max-height: calc(100vh - 48px);
+	border: 1px solid var(--edge);
+	border-radius: var(--r-xl);
+	background: var(--surface);
+	color: var(--fg);
+	box-shadow: var(--shadow);
+	padding: var(--sp-5);
+}
+.dialog[open] {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sp-4);
+}
+.dialog::backdrop {
+	background: var(--scrim);
+}
+.dialog > header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sp-2);
+}
+.dialog h2 {
+	font-size: var(--fs-xl);
 }
 .bar {
 	height: 6px;
@@ -146,22 +199,18 @@ a {
 .page {
 	max-width: var(--page-max);
 	margin: 0 auto;
-	padding: 22px var(--sp-4);
+	padding: var(--sp-5) var(--sp-4);
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
+	gap: var(--sp-5);
 }
 .page > h1 {
 	font-size: var(--fs-h1);
 	letter-spacing: -0.02em;
 }
 .placeholder {
-	background: var(--surface);
-	border: 1px dashed var(--line);
-	border-radius: var(--r-lg);
-	padding: var(--sp-4);
+	margin: 0;
 	color: var(--muted);
-	max-width: 65ch;
 }
 
 @media (min-width: 861px) {

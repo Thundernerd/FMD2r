@@ -7,6 +7,8 @@ import {
 	facets,
 	filterFavorites,
 	isFailing,
+	libraryFiltersFromQuery,
+	libraryQuery,
 	websites,
 	type LibraryFilters
 } from '#lib/library/filters.ts';
@@ -237,5 +239,30 @@ describe('tag and format counts', () => {
 			{ value: 'manhwa', count: 1 },
 			{ value: 'unknown', count: 1 }
 		]);
+	});
+});
+
+describe('the filters in the URL', () => {
+	it('are empty without filters', () => {
+		expect(libraryQuery(emptyFilters())).toBe('');
+		expect(libraryFiltersFromQuery(new URLSearchParams())).toEqual(emptyFilters());
+	});
+
+	it('read back as they were written', () => {
+		const filters: LibraryFilters = {
+			...emptyFilters(),
+			q: 'blue lock',
+			chip: 'disabled',
+			website: 'comick',
+			format: 'manhwa',
+			tags: { Action: 'include', Romance: 'exclude' },
+			sort: 'title'
+		};
+		expect(libraryFiltersFromQuery(new URLSearchParams(libraryQuery(filters)))).toEqual(filters);
+	});
+
+	it('drops values the Library does not know', () => {
+		const query = new URLSearchParams('show=nonsense&sort=nonsense');
+		expect(libraryFiltersFromQuery(query)).toEqual(emptyFilters());
 	});
 });

@@ -40,10 +40,8 @@
 </script>
 
 <p>
-	A destination is a named folder downloads are saved in. Add one for each place you keep manga, say
-	one for manga and one for manhwa, and choose the default: downloads go there unless the series
-	page or the website picks another. Each website can have its own destination (Settings → Website
-	modules), and all of this can be changed later in Settings → Save to.
+	Add a folder for each place you keep manga, say one for manga and one for manhwa. Downloads go to
+	the default one unless you pick another.
 </p>
 {#if inContainer}
 	<p class="hint small">
@@ -59,7 +57,7 @@
 	}
 	.hint {
 		padding: var(--sp-2) var(--sp-3);
-		border: 1px solid var(--line);
+		background: var(--surface-2);
 		border-radius: var(--r);
 	}
 </style>

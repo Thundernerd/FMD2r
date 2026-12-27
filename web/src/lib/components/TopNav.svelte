@@ -47,10 +47,10 @@
 		top: var(--safe-top);
 		z-index: 20;
 		background: var(--surface);
-		border-bottom: 1px solid var(--line);
+		border-bottom: 1px solid var(--edge);
 		display: flex;
 		align-items: center;
-		gap: var(--sp-3);
+		gap: var(--sp-2);
 		padding: 10px var(--sp-4);
 	}
 	.brand {
@@ -67,7 +67,7 @@
 		height: calc(var(--bottom-nav-h) + var(--safe-bottom));
 		padding-bottom: var(--safe-bottom);
 		background: var(--surface);
-		border-top: 1px solid var(--line);
+		border-top: 1px solid var(--edge);
 		display: flex;
 		justify-content: space-around;
 	}
@@ -85,8 +85,7 @@
 		text-decoration: none;
 	}
 	.nav-link[aria-current='page'] {
-		color: var(--accent);
-		font-weight: 600;
+		color: var(--fg);
 	}
 	.nav-icon {
 		width: 22px;
@@ -103,11 +102,14 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
-		gap: var(--sp-3);
+		gap: var(--sp-2);
 	}
 
-	/* Desktop: the nav sits in the top bar as text pills, like the prototype. */
+	/* Desktop: the nav sits in the top bar as text. */
 	@media (min-width: 861px) {
+		.actions {
+			gap: var(--sp-3);
+		}
 		.top {
 			gap: 18px;
 			padding: 10px var(--sp-5);
@@ -127,17 +129,14 @@
 			flex: none;
 			display: block;
 			padding: 6px 12px;
-			border-radius: var(--r-pill);
+			border-radius: var(--r);
 			font-size: var(--fs-md);
-			color: var(--fg);
 		}
 		.nav-link:hover {
-			background: var(--surface-2);
+			color: var(--fg);
 		}
 		.nav-link[aria-current='page'] {
-			background: var(--fg);
-			color: var(--bg);
-			font-weight: 500;
+			background: var(--surface-2);
 		}
 		.nav-icon {
 			display: none;

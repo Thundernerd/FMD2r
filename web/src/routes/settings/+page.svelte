@@ -29,16 +29,23 @@
 	import { showFieldErrors } from '#lib/settings/save.ts';
 	import {
 		OWN_SECTION_PATHS,
+		RENAME_TOKENS,
 		SECTION_EXTRA_PATHS,
+		SECTION_GROUPS,
 		SETTINGS_SECTIONS
 	} from '#lib/settings/sections.ts';
 
-	const TOC = [
+	const ENTRIES = [
 		...SETTINGS_SECTIONS.map(({ id, title }) => ({ id, title })),
 		{ id: 'websites', title: 'Websites' },
 		{ id: 'modules', title: 'Website modules' },
 		{ id: 'accounts', title: 'Accounts' }
 	];
+	const TOC_GROUPS = SECTION_GROUPS.map(({ title, ids }) => ({
+		title,
+		entries: ids.flatMap((id) => ENTRIES.find((entry) => entry.id === id) ?? [])
+	}));
+	const TOC = TOC_GROUPS.flatMap((group) => group.entries);
 
 	let draft = $state<Draft<Settings> | null>(null);
 	let loadError = $state<string | null>(null);
@@ -340,7 +347,12 @@
 <svelte:window onbeforeunload={onBeforeUnload} />
 
 <div class="page settings">
-	<h1>Settings</h1>
+	<div class="title-row">
+		<h1>Settings</h1>
+		{#if session.required}
+			<button class="btn logout" type="button" onclick={() => session.logout(api)}>Log out</button>
+		{/if}
+	</div>
 
 	{#if loadError}
 		<p class="error" role="alert">{loadError}</p>
@@ -349,30 +361,39 @@
 	{:else}
 		<div class="layout">
 			<nav class="toc" aria-label="Settings sections">
-				<ul class="toc-list">
-					{#each TOC as entry (entry.id)}
-						{@const mark = pending(entry.id)}
-						<li>
-							<a
-								href="#section-{entry.id}"
-								class:active={active === entry.id}
-								aria-current={active === entry.id ? 'location' : undefined}
-								class:invalid={mark === 'invalid'}
-								title={mark ? PENDING_LABEL[mark] : undefined}
-								onclick={(e) => onTocClick(e, entry.id)}
-								>{entry.title}{#if mark}<span class="mark" aria-hidden="true"></span>{/if}</a
-							>
-						</li>
+				<div class="toc-list">
+					{#each TOC_GROUPS as group (group.title)}
+						<span class="label" id="toc-{group.title}">{group.title}</span>
+						<ul aria-labelledby="toc-{group.title}">
+							{#each group.entries as entry (entry.id)}
+								{@const mark = pending(entry.id)}
+								<li>
+									<a
+										href="#section-{entry.id}"
+										class:active={active === entry.id}
+										aria-current={active === entry.id ? 'location' : undefined}
+										class:invalid={mark === 'invalid'}
+										title={mark ? PENDING_LABEL[mark] : undefined}
+										onclick={(e) => onTocClick(e, entry.id)}
+										>{entry.title}{#if mark}<span class="mark" aria-hidden="true"></span>{/if}</a
+									>
+								</li>
+							{/each}
+						</ul>
 					{/each}
-				</ul>
+				</div>
 				<select
 					class="toc-select input"
 					aria-label="Jump to section"
 					value={active}
 					onchange={(e) => show(e.currentTarget.value)}
 				>
-					{#each TOC as entry (entry.id)}
-						<option value={entry.id}>{entry.title}</option>
+					{#each TOC_GROUPS as group (group.title)}
+						<optgroup label={group.title}>
+							{#each group.entries as entry (entry.id)}
+								<option value={entry.id}>{entry.title}</option>
+							{/each}
+						</optgroup>
 					{/each}
 				</select>
 			</nav>
@@ -399,10 +420,7 @@
 				{:else if active === 'accounts'}
 					<section id="section-accounts" class="card" aria-labelledby="heading-accounts">
 						<h2 id="heading-accounts">Accounts</h2>
-						<p class="small muted">
-							Logins for websites that support them. Changes save right away; passwords are stored
-							encrypted and never shown again.
-						</p>
+						<p class="small muted">Changes here save right away. Passwords are stored encrypted.</p>
 						<AccountsPanel {api} {modules} />
 					</section>
 				{:else if section}
@@ -433,32 +451,35 @@
 								<button class="btn" type="button" disabled={dirty} onclick={runSetupAgain}>
 									Run setup again
 								</button>
-								<span class="small muted">
-									{dirty
-										? 'Save or discard your changes first.'
-										: 'Goes through the setup with the current values.'}
-								</span>
+								{#if dirty}
+									<span class="small muted">Save or discard your changes first.</span>
+								{/if}
 							</p>
 							<p class="backup">
 								<a class="btn" href={api.backupDownloadUrl()} download>Download backup</a>
 								<span class="small muted">
-									Includes your library, settings and saved logins. Keep it private: it holds the
-									key to your saved passwords.
+									Keep it private: it holds the key to your saved passwords.
 								</span>
 							</p>
 						{/if}
 						{#if section.id === 'appearance'}
 							<p class="custom-css small muted">
-								Your own styles: a <span class="mono">custom.css</span> in the data folder
+								For your own styles, put a <span class="mono">custom.css</span> in the data folder
 								{#if dataDir}(<span class="mono">{dataDir}</span>){/if}
-								is loaded after the app's, on the next reload.
+								and reload.
 							</p>
 						{/if}
 						{#if section.id === 'saveto'}
-							<p class="preview small" aria-live="polite">
-								<span class="label">Preview</span>
-								<span class="mono">{previewPath || '…'}</span>
-							</p>
+							<div class="preview small">
+								<p aria-live="polite">
+									<span class="label">Preview</span>
+									<span class="mono">{previewPath || '…'}</span>
+								</p>
+								<p>
+									<span class="label">For names</span>
+									<span class="mono">{RENAME_TOKENS}</span>
+								</p>
+							</div>
 						{/if}
 					</section>
 				{/if}
@@ -498,6 +519,20 @@
 	.settings {
 		padding-bottom: 80px;
 	}
+	.title-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-2);
+	}
+	.title-row h1 {
+		font-size: var(--fs-h1);
+		letter-spacing: -0.02em;
+	}
+	/* On a desktop it is in the top bar. */
+	.logout {
+		display: none;
+	}
 	.layout {
 		display: flex;
 		gap: var(--sp-5);
@@ -508,19 +543,20 @@
 		position: sticky;
 		top: 72px;
 	}
-	.toc-list {
+	.toc-list ul {
 		list-style: none;
-		margin: 0;
+		margin: 0 0 var(--sp-3);
 		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
+	}
+	.toc-list .label {
+		display: block;
+		padding: var(--sp-1) var(--sp-3);
 	}
 	.toc-list a {
 		display: block;
 		padding: var(--sp-1) var(--sp-3);
-		border-left: 2px solid var(--line);
-		color: var(--muted);
+		border-radius: var(--r);
+		color: var(--fg);
 		text-decoration: none;
 	}
 	/* A dot for a section with edits or errors that are out of view. */
@@ -536,13 +572,9 @@
 	.toc-list a.invalid .mark {
 		background: var(--bad);
 	}
-	.toc-list a:hover {
-		color: var(--fg);
-	}
+	.toc-list a:hover,
 	.toc-list a.active {
-		color: var(--accent);
-		border-left-color: var(--accent);
-		font-weight: 600;
+		background: var(--surface-2);
 	}
 	.toc-select {
 		display: none;
@@ -556,9 +588,9 @@
 	}
 	.card {
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-lg);
-		padding: var(--sp-3) var(--sp-4);
+		padding: var(--sp-4) var(--sp-5);
 		display: flex;
 		flex-direction: column;
 		scroll-margin-top: 80px;
@@ -569,11 +601,15 @@
 	}
 	.preview {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--sp-2);
-		align-items: baseline;
-		margin: var(--sp-2) 0 0 var(--sp-3);
-		word-break: break-all;
+		flex-direction: column;
+		gap: var(--sp-1);
+		margin-top: var(--sp-2);
+		overflow-wrap: anywhere;
+	}
+	.preview p {
+		display: grid;
+		grid-template-columns: 5.5em 1fr;
+		margin: 0;
 	}
 	/* Where the queue dock sits on other pages. */
 	.save-bar {
@@ -588,7 +624,7 @@
 		align-items: center;
 		gap: var(--sp-2);
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-xl);
 		box-shadow: var(--shadow);
 		padding: var(--sp-2) var(--sp-3);
@@ -602,6 +638,9 @@
 
 	/* Phones: the table of contents collapses to a dropdown that stays at the top. */
 	@media (max-width: 860px) {
+		.logout {
+			display: inline-flex;
+		}
 		.layout {
 			flex-direction: column;
 			align-items: stretch;

@@ -162,9 +162,9 @@
 	const STATUS: Record<SeriesStatus, string> = {
 		ongoing: 'Ongoing',
 		completed: 'Completed',
-		hiatus: 'Hiatus',
+		hiatus: 'On hiatus',
 		cancelled: 'Cancelled',
-		unknown: 'Status unknown'
+		unknown: 'Unknown'
 	};
 
 	let coverFailed = $state(false);
@@ -174,8 +174,8 @@
 	const seen = $derived(series.chapters.filter((c) => c.downloaded).length);
 	const missing = $derived(series.chapters.filter(missingFromDisk).length);
 	const counts = $derived(
-		`${series.chapters.length} · ${seen} seen` +
-			(missing > 0 ? ` · ${missing} missing from disk` : '')
+		`${series.chapters.length} (${seen} seen` +
+			(missing > 0 ? `, ${missing} missing from disk)` : ')')
 	);
 
 	/** Links shown before "Show all". */
@@ -189,13 +189,9 @@
 	{#if series.cover_url && !coverFailed}
 		<img class="cover" src={series.cover_url} alt="" onerror={() => (coverFailed = true)} />
 	{:else}
-		<div class="cover blank" aria-hidden="true">{series.title}</div>
+		<div class="cover blank" aria-hidden="true"></div>
 	{/if}
 	<div class="meta">
-		<div class="kicker">
-			<span class="label">{website}</span>
-			<span class="chip status-{series.status}">{STATUS[series.status]}</span>
-		</div>
 		<h1>{series.title}</h1>
 		{#if series.alt_titles}
 			<p class="muted alt">{series.alt_titles}</p>
@@ -226,9 +222,23 @@
 				</div>
 			{/if}
 			<div>
+				<dt class="label">Status</dt>
+				<dd class:idle={series.status === 'unknown'}>{STATUS[series.status]}</dd>
+			</div>
+			<div>
 				<dt class="label">Chapters</dt>
 				<dd class="num">{counts}</dd>
 			</div>
+			{#if series.genres.length}
+				<div>
+					<dt class="label">Genres</dt>
+					<dd>
+						<ul class="genres" aria-label="Genres">
+							{#each series.genres as genre (genre)}<li>{genre}</li>{/each}
+						</ul>
+					</dd>
+				</div>
+			{/if}
 			<div class="links-row">
 				<dt class="label">Links</dt>
 				<dd class="links">
@@ -256,7 +266,9 @@
 						></span
 					>
 				{/if}
-				<span class="muted" aria-hidden="true">·</span>
+				{#if series.mangabaka_match === 'manual'}
+					<span class="muted">by hand</span>
+				{/if}
 				<button
 					class="btn sm ghost"
 					type="button"
@@ -268,8 +280,6 @@
 						: 'Match…'}
 				</button>
 				{#if series.mangabaka_match === 'manual'}
-					<span class="muted" aria-hidden="true">·</span>
-					<span class="muted">matched by hand</span>
 					<button class="btn sm ghost" type="button" disabled={matchBusy} onclick={undoMatch}>
 						Undo
 					</button>
@@ -282,13 +292,6 @@
 		{#if matchOpen}
 			<MangaBakaMatchDialog {api} {series} onmatched={reload} onclose={() => (matchOpen = false)} />
 		{/if}
-		{#if series.genres.length}
-			<ul class="genres" aria-label="Genres">
-				{#each series.genres as genre (genre)}
-					<li class="genre">{genre}</li>
-				{/each}
-			</ul>
-		{/if}
 		{#if series.summary}
 			<div class="summary">
 				<p class:clamped={long && !expanded}>{series.summary}</p>
@@ -296,7 +299,7 @@
 					<p class="small muted source">from MangaBaka</p>
 				{/if}
 				{#if long}
-					<button class="btn sm ghost" type="button" onclick={() => (expanded = !expanded)}>
+					<button class="btn sm ghost more" type="button" onclick={() => (expanded = !expanded)}>
 						{expanded ? 'Show less' : 'Show more'}
 					</button>
 				{/if}
@@ -304,7 +307,9 @@
 		{/if}
 		<div class="actions">
 			{#if series.in_library}
-				<span class="btn in-library">★ In library</span>
+				<span class="in-library" class:idle={paused}
+					>{paused ? 'In library, checking paused' : 'In library'}</span
+				>
 				{#if favorite}
 					<button class="btn" type="button" disabled={pausing} onclick={togglePaused}>
 						{paused ? 'Resume checking' : 'Pause checking'}
@@ -327,7 +332,7 @@
 				{/if}
 			{:else}
 				<button class="btn" type="button" disabled={adding} onclick={addToLibrary}>
-					{adding ? 'Adding…' : '＋ Add to library'}
+					{adding ? 'Adding…' : 'Add to library'}
 				</button>
 			{/if}
 			{#if checkNote}
@@ -346,11 +351,6 @@
 				<span class="bad small" role="alert">{pauseError}</span>
 			{/if}
 		</div>
-		{#if series.in_library && paused}
-			<p class="small muted paused">
-				Paused: not checked for new chapters, so nothing new downloads.
-			</p>
-		{/if}
 		{#if folderOpen && favorite}
 			<FolderDialog
 				{api}
@@ -375,30 +375,16 @@
 		border-radius: var(--r);
 		object-fit: cover;
 		background: var(--surface-2);
-		box-shadow: var(--shadow);
 	}
 	.cover.blank {
-		display: flex;
-		align-items: flex-end;
-		padding: 10px;
-		color: var(--on-cover);
-		font: 700 var(--fs-xl)/1.1 var(--f-display);
 		background: var(--cover-placeholder);
-		text-shadow: var(--on-cover-shadow);
-		overflow: hidden;
 	}
 	.meta {
 		flex: 1 1 340px;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-	}
-	.kicker {
-		display: flex;
-		gap: var(--sp-2);
-		align-items: center;
-		flex-wrap: wrap;
+		gap: var(--sp-3);
 	}
 	h1 {
 		font-size: var(--fs-hero);
@@ -408,33 +394,9 @@
 	.alt {
 		margin: 0;
 	}
-	.chip {
-		border-radius: var(--r-pill);
-		padding: 1px 8px;
-		font-size: var(--fs-xs);
-		font-weight: 600;
-		background: var(--idle-soft);
-		color: var(--idle);
-	}
-	.chip.status-ongoing {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.chip.status-completed {
-		background: var(--ok-soft);
-		color: var(--ok);
-	}
-	.chip.status-hiatus {
-		background: var(--warn-soft);
-		color: var(--warn);
-	}
-	.chip.status-cancelled {
-		background: var(--bad-soft);
-		color: var(--bad);
-	}
 	.facts {
 		display: flex;
-		gap: 22px;
+		gap: var(--sp-3) var(--sp-5);
 		flex-wrap: wrap;
 		margin: 0;
 		font-size: var(--fs-ui);
@@ -466,26 +428,21 @@
 		color: var(--warn);
 	}
 	.genres {
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
-	.genre {
-		border: 1px solid var(--line);
-		background: var(--surface);
-		border-radius: var(--r-pill);
-		padding: 2px 10px;
-		font-size: var(--fs-sm);
+	.genres li {
+		display: inline;
+	}
+	.genres li:not(:last-child)::after {
+		content: ', ';
 	}
 	.summary {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: var(--sp-1);
-		max-width: 65ch;
 	}
 	.summary p {
 		margin: 0;
@@ -501,6 +458,10 @@
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
+	/* Its text lines up with the summary's. */
+	.more {
+		margin-left: calc(-1 * var(--sp-2) - 1px);
+	}
 	.actions {
 		display: flex;
 		gap: var(--sp-2);
@@ -513,12 +474,14 @@
 	.bad {
 		color: var(--bad);
 	}
-	.paused {
-		margin: 0;
-	}
 	.in-library {
-		color: var(--accent);
-		cursor: default;
+		align-self: center;
+		margin-right: var(--sp-2);
+		font-weight: 600;
+	}
+	/* A neutral status: unknown, or not checked for new chapters. */
+	.idle {
+		color: var(--idle);
 	}
 	@media (max-width: 860px) {
 		.hero {

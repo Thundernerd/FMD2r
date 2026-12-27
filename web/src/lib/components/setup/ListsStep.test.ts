@@ -64,9 +64,9 @@ describe('the ready-made lists setup step', () => {
 		expect(screen.queryByRole('checkbox', { name: 'Webtoons' })).toBeNull();
 
 		const mangadex = screen.getByRole('group', { name: 'MangaDex' });
-		expect(mangadex.textContent).toMatch(/140 titles · updated/);
-		expect(document.body.textContent).toMatch(/Discover needs one\s+per website/);
-		expect(document.body.textContent).toContain('You can get or update lists later in Discover.');
+		expect(mangadex.textContent).toMatch(/140 titles, updated/);
+		expect(document.body.textContent).toMatch(/Discover needs a list of each\s+website/);
+		expect(document.body.textContent).toMatch(/or\s+later in Discover/);
 	});
 
 	it("downloads the checked websites' lists, reading Skip until it starts", async () => {

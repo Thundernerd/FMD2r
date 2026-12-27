@@ -31,32 +31,4 @@
 </dialog>
 
 <style>
-	.dialog {
-		width: min(520px, calc(100vw - 32px));
-		max-height: calc(100vh - 48px);
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		background: var(--surface);
-		color: var(--fg);
-		box-shadow: var(--shadow);
-		padding: var(--sp-4);
-	}
-	.dialog[open] {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-3);
-	}
-	.dialog::backdrop {
-		background: var(--scrim);
-	}
-	header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--sp-2);
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--fs-lg);
-	}
 </style>

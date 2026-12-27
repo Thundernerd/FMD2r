@@ -26,11 +26,14 @@
 	--ok: light-dark(#2b7a45, #5cc27e);
 	--warn: light-dark(#a86a12, #e0a647);
 	--bad: light-dark(#b8352a, #f07a6e);
-	--idle: light-dark(#7a8790, #8c9aa0);
+	--idle: light-dark(#59666e, #8c9aa0);
 	--ok-soft: light-dark(#dcefe2, #1b3324);
 	--warn-soft: light-dark(#f6e9d2, #3a2c14);
 	--bad-soft: light-dark(#f6dcd8, #3d1f1c);
 	--idle-soft: light-dark(#e6eaec, #232d31);
+	/* The outline of panels, dialogs and buttons: only their fill sets them apart, except in high
+	 * contrast. */
+	--edge: light-dark(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
 	/* `light-dark()` only picks colours, so the dark shadow's larger blur is a third layer that is
 	 * transparent in light, and the light one's is transparent in dark. */
 	--shadow:
@@ -39,18 +42,23 @@
 		0 8px 24px light-dark(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35));
 	/* Dims the page behind a dialog or drawer. */
 	--scrim: light-dark(rgba(5, 15, 18, 0.45), rgba(5, 15, 18, 0.45));
-	/* Text drawn over a cover image, and the stand-in for a missing cover. */
+	/* Text drawn over a cover image. Nothing draws any now; kept for the `custom.css` files that set
+	 * them. */
 	--on-cover: light-dark(#ffffff, #ffffff);
 	--on-cover-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4));
-	/* A missing cover in a grid is a gradient on the series' own hue (`--h`), at these saturations
-	 * and lightnesses; the same in both modes. */
-	--cover-tone-top: 45% 52%;
-	--cover-tone-bottom: 50% 28%;
-	--cover-placeholder: linear-gradient(
-		160deg,
-		light-dark(#3f8f9c, #3f8f9c),
-		light-dark(#173e46, #173e46)
-	);
+	/* A missing cover in a grid is a plain tile in the series' own hue (`--h`). Setting either of these
+	 * to a saturation and lightness, such as `45% 52%`, makes it a gradient in both modes: from the hue
+	 * at the top tone to the hue + 40 at the bottom one. */
+	--cover-tone-top: initial;
+	--cover-tone-bottom: initial;
+	/* Internal, for CoverThumb.svelte: the plain tile's tone in each mode, and the tones of the
+	 * gradient's other end when only one is set. */
+	--cover-plain-light: 18% 74%;
+	--cover-plain-dark: 14% 30%;
+	--cover-other-top: 45% 52%;
+	--cover-other-bottom: 50% 28%;
+	/* The stand-in for a missing cover elsewhere: a whole background. */
+	--cover-placeholder: light-dark(#b4c3c7, #42504f);
 
 	/* Typography. Every font size scales with `--text-scale`, the text size setting (appearance.ts). */
 	--f-display: 'Schibsted Grotesk', 'Segoe UI', system-ui, sans-serif;
@@ -163,6 +171,7 @@
 	--surface: light-dark(#ffffff, #0b0b0b);
 	--surface-2: light-dark(#e6e6e6, #1c1c1c);
 	--line: light-dark(#4a4a4a, #b0b0b0);
+	--edge: light-dark(#4a4a4a, #b0b0b0);
 	--fg: light-dark(#000000, #ffffff);
 	--muted: light-dark(#2e2e2e, #d6d6d6);
 	--accent: light-dark(#00398f, #9ccaff);

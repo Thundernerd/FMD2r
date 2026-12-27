@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { ChapterInfo } from '#lib/api/types.ts';
 	import {
 		displayOrder,
@@ -13,12 +14,15 @@
 	let {
 		chapters,
 		selected = $bindable(),
-		folder = ''
+		folder = '',
+		actions
 	}: {
 		chapters: ChapterInfo[];
 		selected: Set<number>;
 		/** The library series' folder, which `on_disk` was looked for in. */
 		folder?: string;
+		/** What else can be done with the selected chapters. */
+		actions?: Snippet;
 	} = $props();
 
 	/** Row height in px; rows are fixed-height so only the visible ones need rendering. */
@@ -42,9 +46,8 @@
 	const first = $derived(Math.max(0, Math.floor(scrollTop / ROW) - OVERSCAN));
 	const last = $derived(Math.min(order.length, Math.ceil((scrollTop + viewport) / ROW) + OVERSCAN));
 	const visible = $derived(order.slice(first, last));
-	/** FMD2's `0001 - name` numbering: the position in module order (frmMain.pas:3177). */
-	const width = $derived(Math.max(4, String(chapters.length).length));
-	const number = (i: number) => String(i + 1).padStart(width, '0');
+	/** Digits of the last chapter's number: every number gets their width, so names line up. */
+	const digits = $derived(String(chapters.length).length);
 
 	function pick(event: MouseEvent, index: number) {
 		selected =
@@ -65,7 +68,6 @@
 <section class="chapters" aria-label="Chapters">
 	<header>
 		<h2>Chapters</h2>
-		<span class="small muted num">{chapters.length}</span>
 		<button class="btn sm" type="button" onclick={() => (newestFirst = !newestFirst)}>
 			{newestFirst ? 'Newest first' : 'Oldest first'}
 		</button>
@@ -73,16 +75,18 @@
 	<div class="tools">
 		<div class="quick" role="group" aria-label="Select">
 			<button class="btn sm" type="button" onclick={() => (selected = selectAll(chapters.length))}>
-				All
+				Select all
 			</button>
 			<button class="btn sm" type="button" onclick={() => (selected = selectNew(chapters))}>
-				New
+				Select new
 			</button>
-			<button class="btn sm" type="button" onclick={() => (selected = new Set())}>None</button>
+			<button class="btn sm" type="button" onclick={() => (selected = new Set())}>
+				Select none
+			</button>
 		</div>
 		<form class="range" onsubmit={applyRange}>
 			<input
-				class="input mono"
+				class="input"
 				type="text"
 				inputmode="numeric"
 				placeholder="e.g. 1-10, 15"
@@ -97,6 +101,7 @@
 			<input type="checkbox" class="chk" bind:checked={hideSeen} />
 			Hide seen
 		</label>
+		{#if actions}<div class="more">{@render actions()}</div>{/if}
 	</div>
 	{#if rangeError}
 		<p class="error small" role="alert">
@@ -109,13 +114,14 @@
 		</p>
 	{:else}
 		<ul
-			class="rows"
+			class="rows scrolls"
 			role="list"
 			aria-label="Chapter list"
 			onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)}
 			bind:clientHeight={viewport}
 			style:--rows={order.length}
 			style:--row="{ROW}px"
+			style:--digits={digits}
 		>
 			<!-- Gives the list its full scroll height; rows are positioned within it. -->
 			<li class="sizer" aria-hidden="true" style:height="{order.length * ROW}px"></li>
@@ -131,17 +137,18 @@
 								aria-label={chapter.name || chapter.link}
 								onclick={(e) => pick(e, index)}
 							/>
-							<span class="mono muted n" aria-hidden="true">{number(index)}</span>
+							<!-- The position on the website, which "Select range" takes. -->
+							<span class="num muted n" aria-hidden="true">{index + 1}</span>
 							<span class="name">{chapter.name || chapter.link}</span>
 							{#if missingFromDisk(chapter)}
 								<span
 									class="mark missing small"
 									title="Seen, but its file isn't in {folder || 'its folder'}"
 								>
-									missing from disk
+									Missing from disk
 								</span>
 							{:else if chapter.downloaded}
-								<span class="mark small">✓ seen</span>
+								<span class="mark small">Seen</span>
 							{/if}
 						</label>
 					</li>
@@ -154,7 +161,7 @@
 <style>
 	.chapters {
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-lg);
 		overflow: hidden;
 	}
@@ -162,8 +169,7 @@
 		display: flex;
 		gap: var(--sp-2);
 		align-items: center;
-		padding: 10px 14px;
-		border-bottom: 1px solid var(--line);
+		padding: var(--sp-3) var(--sp-4) 0;
 	}
 	h2 {
 		font-size: var(--fs-lg);
@@ -176,8 +182,7 @@
 		gap: var(--sp-2) var(--sp-4);
 		align-items: center;
 		flex-wrap: wrap;
-		padding: var(--sp-2) 14px;
-		border-bottom: 1px solid var(--line);
+		padding: var(--sp-3) var(--sp-4);
 	}
 	.quick,
 	.range,
@@ -186,8 +191,12 @@
 		gap: 6px;
 		align-items: center;
 	}
+	.more {
+		margin-left: auto;
+	}
 	.range .input {
 		width: 130px;
+		min-height: 26px;
 		padding: 2px 7px;
 	}
 	.range .input[aria-invalid='true'] {
@@ -195,18 +204,17 @@
 	}
 	.error {
 		margin: 0;
-		padding: 6px 14px;
+		padding: 6px var(--sp-4);
 		background: var(--bad-soft);
 		color: var(--bad);
 	}
 	.empty {
 		margin: 0;
-		padding: var(--sp-4) 14px;
+		padding: var(--sp-4);
 	}
 	.chk {
 		width: 15px;
 		height: 15px;
-		accent-color: var(--accent);
 	}
 	/* Fixed-height rows placed absolutely: the list only renders what is in view. */
 	.rows {
@@ -229,14 +237,13 @@
 		left: 0;
 		right: 0;
 		height: var(--row);
-		border-bottom: 1px solid var(--line);
 	}
 	.row label {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-2);
 		height: 100%;
-		padding: 0 14px;
+		padding: 0 var(--sp-4);
 		font-size: var(--fs-ui);
 		cursor: pointer;
 	}
@@ -246,6 +253,10 @@
 	.row.done {
 		color: var(--muted);
 	}
+	.n {
+		min-width: calc(var(--digits) * 1ch);
+		text-align: end;
+	}
 	.name {
 		flex: 1;
 		min-width: 0;
@@ -254,7 +265,7 @@
 		white-space: nowrap;
 	}
 	.mark {
-		color: var(--ok);
+		color: var(--muted);
 		white-space: nowrap;
 	}
 	.mark.missing {
@@ -263,16 +274,6 @@
 	@media (max-width: 860px) {
 		.rows {
 			height: min(calc(var(--rows) * var(--row)), 60vh);
-		}
-		.mark {
-			font-size: 0;
-		}
-		.mark::before {
-			content: '✓';
-			font-size: var(--fs-sm);
-		}
-		.mark.missing::before {
-			content: '!';
 		}
 	}
 </style>

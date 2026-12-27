@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { page as route } from '$app/state';
 	import { api, events } from '#lib/app.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import type { FavoriteView, FavoritesEvent, GroupView, SeriesStatus } from '#lib/api/types.ts';
@@ -6,10 +9,11 @@
 		CHIPS,
 		SORTS,
 		chipCounts,
-		emptyFilters,
 		facets,
 		filterFavorites,
 		isFailing,
+		libraryFiltersFromQuery,
+		libraryQuery,
 		websites,
 		type LibraryFilters
 	} from '#lib/library/filters.ts';
@@ -22,6 +26,7 @@
 		toggle as toggleSelected
 	} from '#lib/library/selection.ts';
 	import { seriesHref } from '#lib/series/href.ts';
+	import Menu from '#lib/components/Menu.svelte';
 	import CoverThumb from '#lib/components/CoverThumb.svelte';
 	import GenreChips from '#lib/components/discover/GenreChips.svelte';
 	import ImportDialog from '#lib/components/library/ImportDialog.svelte';
@@ -36,10 +41,13 @@
 	/** The background job behind "Check now" and "Check missing" (`GET /api/jobs/favorites`). */
 	const JOB = 'favorites';
 
+	/** How long a search rests before the URL follows it; a picked filter goes there at once. */
+	const URL_DELAY_MS = 250;
+
 	const STATUS: Record<SeriesStatus, string> = {
 		ongoing: 'Ongoing',
 		completed: 'Completed',
-		hiatus: 'Hiatus',
+		hiatus: 'On hiatus',
 		cancelled: 'Cancelled',
 		unknown: 'Status unknown'
 	};
@@ -47,7 +55,9 @@
 	let favorites = $state<FavoriteView[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
-	let filters = $state<LibraryFilters>(emptyFilters());
+	// The filters start from the URL, so a reload, a shared link or Back opens the same view.
+	let filters = $state<LibraryFilters>(libraryFiltersFromQuery(route.url.searchParams));
+	let tagsOpen = $state(false);
 	/** The kind of check being started, until the job says it runs. */
 	let starting = $state<FavoritesEvent['mode'] | null>(null);
 	let checkError = $state<string | null>(null);
@@ -72,6 +82,10 @@
 	const libraryFacets = $derived(facets(favorites));
 	/** Whether a tag is included or excluded; its chips stay while it is, even with no tags left. */
 	const tagFilter = $derived(Object.values(filters.tags).some((s) => s !== 'ignore'));
+	/** The status chips worth showing: those with series, and the one in use. */
+	const chips = $derived(
+		CHIPS.filter((c) => c.id === 'all' || counts[c.id] > 0 || c.id === filters.chip)
+	);
 	/** The formats in the library, plus a chosen one it no longer holds. */
 	const formats = $derived(
 		filters.format && !libraryFacets.formats.some((f) => f.value === filters.format)
@@ -111,6 +125,27 @@
 			: null
 	);
 	const checkMode = $derived(starting ?? runningEvent?.mode ?? 'new');
+
+	/** Shows the filters in the URL, replacing its history entry so Back leaves the Library. */
+	$effect(() => {
+		const next = libraryQuery(filters);
+		const shown = untrack(() => route.url.search.replace(/^\?/, ''));
+		if (next === shown) return;
+		const typing = filters.q.trim() !== untrack(() => route.url.searchParams.get('q') ?? '');
+		const timer = setTimeout(
+			() => void goto(next ? `/?${next}` : '/', { replaceState: true, reset: false }),
+			typing ? URL_DELAY_MS : 0
+		);
+		return () => clearTimeout(timer);
+	});
+
+	afterNavigate((navigation) => {
+		// A link to the Library while on it (such as the nav bar's) applies its filters.
+		const url = navigation.to?.url;
+		if (navigation.type === 'goto' || url?.pathname !== '/') return;
+		const next = libraryFiltersFromQuery(url.searchParams);
+		if (libraryQuery(next) !== libraryQuery(filters)) filters = next;
+	});
 
 	/** `unknown` is the series without a MangaBaka match; a format `FORMAT` lacks shows as is. */
 	function formatLabel(format: string): string {
@@ -316,25 +351,21 @@
 {#snippet card(favorite: FavoriteView)}
 	<span class="art">
 		<!-- A check can replace the series cover with the website's: start that one afresh. -->
-		{#key favorite.cover_url}
-			<CoverThumb src={favorite.cover_url} title={favorite.display_title} />
-		{/key}
+		<span class="cover">
+			{#key favorite.cover_url}
+				<CoverThumb src={favorite.cover_url} title={favorite.display_title} />
+			{/key}
+		</span>
 		{#if favorite.new_chapters > 0}
 			<span class="badge num" aria-label="{favorite.new_chapters} new chapters"
 				>+{favorite.new_chapters}</span
 			>
 		{/if}
-		{#if isFailing(favorite)}
-			<span class="badge failing" title="The website hasn't answered its last checks"
+		{#if !favorite.enabled}
+			<span class="badge state" title="Not checked for new chapters">Paused</span>
+		{:else if isFailing(favorite)}
+			<span class="badge state failing" title="The website hasn't answered its last checks"
 				>Not found</span
-			>
-		{/if}
-		<!-- 0 until its first check: no count to show. -->
-		{#if favorite.current_chapter > 0}
-			<span
-				class="badge count num"
-				aria-label="{favorite.current_chapter} chapters"
-				title="{favorite.current_chapter} chapters">{favorite.current_chapter}</span
 			>
 		{/if}
 	</span>
@@ -342,9 +373,13 @@
 	<span class="t" title={favorite.display_title === favorite.title ? undefined : favorite.title}
 		>{favorite.display_title}</span
 	>
-	<span class="small muted"
-		>{favorite.website} · {favorite.enabled ? STATUS[favorite.status] : 'Paused'}</span
-	>
+	<span class="facts small muted" title={STATUS[favorite.status]}>
+		<span>{favorite.website}</span>
+		<!-- 0 until its first check: no count to show. -->
+		{#if favorite.current_chapter > 0}
+			<span class="num">{favorite.current_chapter} chapters</span>
+		{/if}
+	</span>
 {/snippet}
 
 <div class="page">
@@ -367,15 +402,9 @@
 						? ` ${job.done}/${job.total}`
 						: '…'}
 				</span>
-				<button class="btn sm ghost" type="button" onclick={cancel}>Cancel</button>
+				<button class="btn ghost" type="button" onclick={cancel}>Cancel</button>
 			{:else}
 				<button class="btn primary" type="button" onclick={() => checkAll('new')}>Check now</button>
-				<button
-					class="btn"
-					type="button"
-					title="Looks for chapters missing from each series’ folder; they lose their seen mark"
-					onclick={() => checkAll('missing')}>Check missing</button
-				>
 			{/if}
 			{#if selecting}
 				<button
@@ -387,8 +416,21 @@
 			{:else}
 				<button class="btn" type="button" onclick={startSelecting}>Select</button>
 			{/if}
-			<button class="btn" type="button" onclick={() => (editingGroups = true)}>Groups…</button>
-			<button class="btn" type="button" onclick={() => (importing = true)}>Import from FMD2</button>
+			<Menu>
+				<button
+					class="btn ghost"
+					type="button"
+					disabled={checking}
+					title="Looks for chapters missing from each series’ folder; they lose their seen mark"
+					onclick={() => checkAll('missing')}>Check missing</button
+				>
+				<button class="btn ghost" type="button" onclick={() => (editingGroups = true)}
+					>Groups…</button
+				>
+				<button class="btn ghost" type="button" onclick={() => (importing = true)}
+					>Import from FMD2</button
+				>
+			</Menu>
 		</div>
 	</div>
 	{#if checkError}
@@ -418,69 +460,69 @@
 		/>
 	{/if}
 
-	<div class="toolbar">
-		<input
-			class="input search"
-			type="search"
-			placeholder="Search the library"
-			aria-label="Search the library"
-			bind:value={filters.q}
-		/>
-		<label class="sort">
-			<span class="label">Sort</span>
-			<select class="input" bind:value={filters.sort}>
-				{#each SORTS as sort (sort.id)}
-					<option value={sort.id}>{sort.label}</option>
-				{/each}
-			</select>
-		</label>
-	</div>
-
-	<div class="chips" role="group" aria-label="Show">
-		{#each CHIPS as chip (chip.id)}
-			<button
-				class="chip"
-				type="button"
-				aria-pressed={filters.chip === chip.id}
-				onclick={() => (filters.chip = chip.id)}
-				>{chip.label} <span class="count num">{counts[chip.id]}</span></button
-			>
-		{/each}
-	</div>
-	{#if sites.length > 1}
-		<div class="chips" role="group" aria-label="Website">
-			<button
-				class="chip"
-				type="button"
-				aria-pressed={filters.website === ''}
-				onclick={() => (filters.website = '')}>Every website</button
-			>
-			{#each sites as site (site.id)}
-				<button
-					class="chip"
-					type="button"
-					aria-pressed={filters.website === site.id}
-					onclick={() => (filters.website = site.id)}
-					>{site.name} <span class="count num">{site.count}</span></button
-				>
-			{/each}
-		</div>
-	{/if}
-	{#if libraryFacets.tags.length > 0 || tagFilter || formats.length > 1}
-		<div class="facets">
-			{#if formats.length > 1}
-				<label class="field">
-					<span class="label">Format</span>
-					<select class="input" bind:value={filters.format}>
-						<option value="">Any</option>
+	{#if favorites.length > 0}
+		<div class="filters">
+			<div class="toolbar">
+				<input
+					class="input search"
+					type="search"
+					placeholder="Search the library"
+					aria-label="Search the library"
+					bind:value={filters.q}
+				/>
+				{#if sites.length > 1}
+					<select class="input" aria-label="Website" bind:value={filters.website}>
+						<option value="">All websites</option>
+						{#each sites as site (site.id)}
+							<option value={site.id}>{site.name}</option>
+						{/each}
+					</select>
+				{/if}
+				{#if formats.length > 1}
+					<select class="input" aria-label="Format" bind:value={filters.format}>
+						<option value="">Any format</option>
 						{#each formats as format (format.value)}
 							<option value={format.value}>{formatLabel(format.value)} ({format.count})</option>
 						{/each}
 					</select>
-				</label>
-			{/if}
-			{#if libraryFacets.tags.length > 0 || tagFilter}
-				<GenreChips genres={libraryFacets.tags} bind:states={filters.tags} label="Tags" />
+				{/if}
+				<select class="input" aria-label="Sort" bind:value={filters.sort}>
+					{#each SORTS as sort (sort.id)}
+						<option value={sort.id}>{sort.label}</option>
+					{/each}
+				</select>
+			</div>
+			<div class="chips">
+				<div class="chips" role="group" aria-label="Show">
+					{#each chips as chip (chip.id)}
+						<button
+							class="chip"
+							type="button"
+							aria-pressed={filters.chip === chip.id}
+							onclick={() => (filters.chip = chip.id)}
+							>{chip.label} <span class="count num">{counts[chip.id]}</span></button
+						>
+					{/each}
+				</div>
+				{#if libraryFacets.tags.length > 0 || tagFilter}
+					<button
+						class="btn sm ghost"
+						type="button"
+						aria-expanded={tagsOpen || tagFilter}
+						disabled={tagFilter}
+						title={tagFilter ? 'Clear the tags to hide them' : undefined}
+						onclick={() => (tagsOpen = !tagsOpen)}
+						>{tagsOpen || tagFilter ? 'Hide tags' : 'Filter by tag'}</button
+					>
+				{/if}
+			</div>
+			{#if (tagsOpen && libraryFacets.tags.length > 0) || tagFilter}
+				<GenreChips
+					genres={libraryFacets.tags}
+					bind:states={filters.tags}
+					label="Tags"
+					heading={false}
+				/>
 			{/if}
 		</div>
 	{/if}
@@ -491,11 +533,11 @@
 		<p class="muted">Loading the library…</p>
 	{:else if favorites.length === 0}
 		<p class="muted empty">
-			The library is empty. Open a series (paste its URL above, or find it in Discover) and add it
-			to the library to have new chapters checked.
+			Series you add here are checked for new chapters. Paste a series URL above, or
+			<a href="/discover">find one in Discover</a>.
 		</p>
 	{:else if shown.length === 0}
-		<p class="muted empty">No favorites match.</p>
+		<p class="muted empty">No series match.</p>
 	{:else if shownSections}
 		{#each shownSections as section (section.group?.id ?? 'ungrouped')}
 			{@const id = `section-${section.group?.id ?? 'ungrouped'}`}
@@ -508,8 +550,13 @@
 						aria-controls={id}
 						onclick={() => toggle(section)}
 					>
-						<span class="chevron" aria-hidden="true">{section.collapsed ? '▸' : '▾'}</span>
-						{section.name} · <span class="num">{section.favorites.length}</span>
+						<svg
+							class="chevron"
+							class:folded={section.collapsed}
+							viewBox="0 0 12 12"
+							aria-hidden="true"><path d="M3 4.5l3 3 3-3" /></svg
+						>
+						{section.name} <span class="num muted">{section.favorites.length}</span>
 					</button>
 					{#if selecting && !section.collapsed}
 						<button
@@ -527,7 +574,7 @@
 			</section>
 		{/each}
 	{:else}
-		{@render grid(shown, 'Favorites')}
+		{@render grid(shown, 'Series')}
 	{/if}
 
 	{#if selecting && selected.size > 0}
@@ -549,11 +596,11 @@
 				<span class="grow small num" role="status" aria-label="Selection">
 					{selectedLabel}
 					{#if bulkError}
-						· <span class="bad">{bulkError}</span>
+						<span class="bad">{bulkError}</span>
 					{:else if bulkNote}
-						· {bulkNote}
+						<span class="muted">{bulkNote}</span>
 					{:else if selectedPaused > 0}
-						· <span class="muted">A check skips the paused ones.</span>
+						<span class="muted">A check skips the paused ones.</span>
 					{/if}
 				</span>
 				<div class="bulk-actions">
@@ -585,6 +632,7 @@
 						class="btn sm"
 						type="button"
 						disabled={bulkBusy}
+						title="Looks for new chapters of the selected series"
 						onclick={() => checkSelected('new')}>Check now</button
 					>
 					<button
@@ -639,6 +687,10 @@
 		gap: var(--sp-3);
 		flex-wrap: wrap;
 	}
+	.head h1 {
+		font-size: var(--fs-h1);
+		letter-spacing: -0.02em;
+	}
 	.check {
 		display: flex;
 		align-items: center;
@@ -658,47 +710,27 @@
 		background: var(--accent);
 		transition: width 0.3s;
 	}
+	.filters {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-3);
+	}
 	.toolbar {
 		display: flex;
-		gap: var(--sp-3);
-		align-items: center;
+		gap: var(--sp-2);
 		flex-wrap: wrap;
+	}
+	.toolbar select {
+		flex: 0 1 auto;
 	}
 	.search {
 		flex: 1 1 240px;
-		font-size: var(--fs-search);
-		padding: 8px 12px;
-	}
-	.sort,
-	.field {
-		display: flex;
-		align-items: center;
-		gap: var(--sp-2);
-	}
-	.facets {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-2);
 	}
 	.chips {
 		display: flex;
+		align-items: center;
 		gap: 6px;
 		flex-wrap: wrap;
-	}
-	.chip {
-		border: 1px solid var(--line);
-		background: var(--surface);
-		color: var(--fg);
-		border-radius: var(--r-pill);
-		padding: 4px 12px;
-		font: inherit;
-		font-size: var(--fs-sm);
-		cursor: pointer;
-	}
-	.chip[aria-pressed='true'] {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--accent-fg);
 	}
 	.count {
 		opacity: 0.7;
@@ -733,8 +765,14 @@
 		cursor: pointer;
 	}
 	.chevron {
-		width: 1em;
-		opacity: 0.7;
+		width: 12px;
+		height: 12px;
+		fill: none;
+		stroke: var(--muted);
+		stroke-width: 1.5;
+	}
+	.chevron.folded {
+		transform: rotate(-90deg);
 	}
 	.card {
 		display: flex;
@@ -771,7 +809,6 @@
 		background: var(--surface);
 		color: var(--accent-fg);
 		font-weight: 700;
-		box-shadow: var(--shadow);
 	}
 	.card.selected .tick {
 		background: var(--accent);
@@ -795,10 +832,14 @@
 		flex-wrap: wrap;
 		gap: var(--sp-2);
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-xl);
 		box-shadow: var(--shadow);
 		padding: var(--sp-2) var(--sp-3);
+	}
+	/* The bar takes the queue dock's place while series are selected. */
+	:global(body:has(.bulk-bar) .dock) {
+		display: none;
 	}
 	.bulk-actions {
 		display: flex;
@@ -817,7 +858,15 @@
 			padding: 10px 14px;
 		}
 	}
-	.card.disabled .art {
+	.cover {
+		display: block;
+	}
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 10px;
+	}
+	.card.disabled .cover {
 		opacity: 0.5;
 	}
 	.art {
@@ -834,21 +883,18 @@
 		font-weight: 700;
 		background: var(--accent);
 		color: var(--accent-fg);
-		box-shadow: var(--shadow);
+	}
+	.badge.state {
+		top: auto;
+		right: auto;
+		bottom: 6px;
+		left: 6px;
+		background: var(--idle-soft);
+		color: var(--idle);
 	}
 	.badge.failing {
-		right: auto;
-		left: 6px;
-		background: var(--bad-soft);
+		background: var(--surface);
 		color: var(--bad);
-	}
-	/* Quieter than the accent "+N", which stays the eye-catcher. */
-	.badge.count {
-		top: auto;
-		bottom: 6px;
-		background: var(--surface-2);
-		color: var(--muted);
-		box-shadow: none;
 	}
 	.t {
 		font-weight: 600;
@@ -863,6 +909,13 @@
 		color: var(--bad);
 	}
 	@media (max-width: 860px) {
+		/* The selects go under the search box, each wide enough for its longest option. */
+		.search {
+			flex-basis: 100%;
+		}
+		.toolbar select {
+			flex: 1 1 auto;
+		}
 		.grid {
 			grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
 		}

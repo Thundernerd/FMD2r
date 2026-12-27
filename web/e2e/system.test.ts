@@ -33,36 +33,34 @@ test('pausing the log holds new lines back until resumed', async ({ page }) => {
 test('running a job shows its progress', async ({ page }) => {
 	await page.goto('/system');
 	await page.getByRole('tab', { name: 'Jobs' }).click();
-	const card = page.getByRole('article', { name: 'Update modules' });
+	const card = page.getByRole('listitem', { name: 'Update modules' });
 	await expect(card).toContainText('Failed');
 
 	await card.getByRole('button', { name: 'Run' }).click();
 	await expect(card).toContainText('Running');
-	await expect(card.getByRole('button', { name: 'Run' })).toBeDisabled();
+	await expect(card.getByRole('button', { name: 'Run' })).toHaveCount(0);
 	const bar = card.getByRole('progressbar');
 	await expect(bar).toBeVisible();
 	await expect(bar).not.toHaveAttribute('aria-valuenow', '0');
 
 	await card.getByRole('button', { name: 'Cancel' }).click();
-	await expect(card).toContainText('Idle');
+	await expect(card.getByRole('button', { name: 'Run' })).toBeVisible();
+	await expect(bar).toHaveCount(0);
 });
 
 test('the list updates start from the Discover page', async ({ page }) => {
 	await page.goto('/system');
 	await page.getByRole('tab', { name: 'Jobs' }).click();
-	const card = page.getByRole('article', { name: 'Update lists' });
+	const card = page.getByRole('listitem', { name: 'Update lists' });
 
 	await expect(card.getByRole('button', { name: 'Run' })).toHaveCount(0);
-	await expect(card.getByRole('link', { name: /Discover page/ })).toHaveAttribute(
-		'href',
-		'/discover'
-	);
+	await expect(card.getByRole('link', { name: /Discover/ })).toHaveAttribute('href', '/discover');
 });
 
 test('a failed job shows its last error on request', async ({ page }) => {
 	await page.goto('/system');
 	await page.getByRole('tab', { name: 'Jobs' }).click();
-	const card = page.getByRole('article', { name: 'Update modules' });
+	const card = page.getByRole('listitem', { name: 'Update modules' });
 	await expect(card).toContainText('Failed');
 	await card.getByText('Last error').click();
 	await expect(card).toContainText('rate limit exceeded');
@@ -71,6 +69,7 @@ test('a failed job shows its last error on request', async ({ page }) => {
 test('about lists diagnostics and highlights failed tool checks', async ({ page }) => {
 	await page.goto('/system');
 	await page.getByRole('tab', { name: 'About' }).click();
+	await expect(page).toHaveURL('/system?tab=about');
 	const about = page.getByRole('tabpanel', { name: 'About' });
 	await expect(about).toContainText('0.1.0');
 	await expect(about).toContainText('master');

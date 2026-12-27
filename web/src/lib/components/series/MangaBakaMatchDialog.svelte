@@ -83,7 +83,7 @@
 	}
 </script>
 
-<dialog class="dialog" bind:this={dialog} aria-labelledby="{uid}-title" {onclose}>
+<dialog class="dialog match" bind:this={dialog} aria-labelledby="{uid}-title" {onclose}>
 	<header>
 		<h2 id="{uid}-title">Match on MangaBaka</h2>
 		<button class="btn ghost sm" type="button" onclick={() => dialog?.close()}>Close</button>
@@ -116,7 +116,7 @@
 		{#if results.length === 0 && !searching}
 			<p class="small muted">No MangaBaka series found.</p>
 		{:else}
-			<ul class="results" aria-label="MangaBaka series">
+			<ul class="results scrolls" aria-label="MangaBaka series">
 				{#each results as result (result.id)}
 					<li>
 						<button
@@ -142,9 +142,9 @@
 									<span class="small muted">{result.english_title}</span>
 								{/if}
 								<span class="small muted">
-									{[result.year, FORMAT[result.format] ?? result.format]
+									{[FORMAT[result.format] ?? result.format, result.year]
 										.filter((v) => v != null)
-										.join(' · ')}
+										.join(', ')}
 								</span>
 							</span>
 							{#if picking === result.id}
@@ -159,33 +159,8 @@
 </dialog>
 
 <style>
-	.dialog {
-		width: min(560px, calc(100vw - 32px));
-		max-height: min(720px, calc(100vh - 32px));
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		background: var(--surface);
-		color: var(--fg);
-		box-shadow: var(--shadow);
-		padding: var(--sp-4);
-	}
-	.dialog[open] {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-3);
-	}
-	.dialog::backdrop {
-		background: var(--scrim);
-	}
-	header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--sp-2);
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--fs-lg);
+	.match {
+		--dialog-w: 560px;
 	}
 	p {
 		margin: 0;

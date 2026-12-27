@@ -11,6 +11,7 @@
 		repeatedNames
 	} from '#lib/modules.ts';
 	import { optionFields, type Field } from '#lib/settings/fields.ts';
+	import Help from '#lib/components/Help.svelte';
 	import SettingField from './SettingField.svelte';
 
 	let {
@@ -157,10 +158,6 @@
 	     listens so one handler serves the search box and every module. -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="picker" onkeydown={navigate}>
-		<div class="heading">
-			<span class="label">Pick a website to edit its settings</span>
-			<span class="small muted" aria-live="polite">{count}</span>
-		</div>
 		<input
 			class="input"
 			type="search"
@@ -168,10 +165,11 @@
 			aria-label="Search modules"
 			bind:value={query}
 		/>
-		<ul class="list" aria-label="Modules" bind:this={list}>
+		<span class="small muted num" aria-live="polite">{count}</span>
+		<ul class="list scrolls" aria-label="Modules" bind:this={list}>
 			{#each groups as group, i (group.category)}
 				<li class="group">
-					<h4 class="category small muted" id="{uid}-group-{i}">
+					<h4 class="category small" id="{uid}-group-{i}">
 						{group.category}
 					</h4>
 					<ul aria-labelledby="{uid}-group-{i}">
@@ -193,7 +191,7 @@
 											<span class="host small muted">{moduleHost(m)}</span>
 										{/if}
 										{#if m.customized}
-											<span class="custom small" title="Its settings differ from the defaults"
+											<span class="small muted" title="Its settings differ from the defaults"
 												>Custom</span
 											>
 										{/if}
@@ -221,7 +219,7 @@
 	     the panel doesn't collapse to "Loading…" and back. -->
 	<section class="detail" class:busy aria-label="Module settings" aria-busy={busy} inert={busy}>
 		{#if !selected}
-			<p class="muted">Pick a module to edit its options and limits.</p>
+			<p class="muted">Pick a website to edit its settings.</p>
 		{:else if !view || !draft}
 			<p class="muted">Loading…</p>
 		{:else}
@@ -242,7 +240,12 @@
 				class:invalid={!!draft.errors['save_to']}
 				data-path="save_to"
 			>
-				<label class="caption" for="{uid}-save-to">Download destination</label>
+				<div class="caption">
+					<label for="{uid}-save-to">Download destination</label>
+					<Help
+						text="Where this website's downloads go, unless another folder is picked on the series page. The override below doesn't affect it."
+					/>
+				</div>
 				<DestinationPicker
 					id="{uid}-save-to"
 					label="Download destination"
@@ -253,10 +256,6 @@
 						(v) => draft?.set('save_to', v)
 					}
 				/>
-				<p class="help small muted">
-					Where this website's downloads go unless another folder is picked on the series page.
-					Applies whether or not the overrides below are on.
-				</p>
 				{#if strayDir}
 					<p class="help small muted">
 						This folder is not one of the destinations (one may have been edited or removed);
@@ -272,7 +271,6 @@
 				field={{
 					path: 'enabled',
 					label: 'Override limits and connection settings',
-					help: 'The settings below apply only while this is on.',
 					control: { kind: 'checkbox' }
 				}}
 				{draft}
@@ -324,19 +322,13 @@
 <style>
 	.modules {
 		display: flex;
-		gap: var(--sp-4);
+		gap: var(--sp-5);
 		align-items: flex-start;
 	}
 	.picker {
 		flex: 0 0 240px;
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
-	}
-	.heading {
-		display: flex;
-		justify-content: space-between;
-		align-items: baseline;
 		gap: var(--sp-2);
 	}
 	.list,
@@ -346,11 +338,8 @@
 		padding: 0;
 	}
 	.list {
-		max-height: 360px;
+		max-height: 60vh;
 		overflow-y: auto;
-		border: 1px solid var(--line);
-		border-radius: var(--r);
-		background: var(--surface);
 	}
 	.pick {
 		width: 100%;
@@ -359,7 +348,8 @@
 		gap: var(--sp-2);
 		border: 0;
 		background: transparent;
-		padding: var(--sp-2) var(--sp-3);
+		border-radius: var(--r);
+		padding: var(--sp-1) var(--sp-2);
 		text-align: left;
 		color: var(--fg);
 	}
@@ -370,27 +360,13 @@
 		position: sticky;
 		top: 0;
 		margin: 0;
-		padding: var(--sp-1) var(--sp-3);
-		background: var(--surface-2);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-	.custom {
-		margin-left: var(--sp-1);
-		padding: 0 var(--sp-1);
-		border-radius: var(--r);
-		background: var(--warn-soft);
-		color: var(--warn);
+		padding: var(--sp-2);
+		background: var(--surface);
 		font-weight: 600;
 	}
-	.pick:hover {
-		background: var(--surface-2);
-	}
+	.pick:hover,
 	.pick[aria-pressed='true'] {
-		background: var(--accent-soft);
-		color: var(--accent);
-		font-weight: 600;
+		background: var(--surface-2);
 	}
 	.empty {
 		padding: var(--sp-2) var(--sp-3);
@@ -417,6 +393,7 @@
 		opacity: 0.55;
 	}
 	legend {
+		padding: 0;
 		margin-bottom: var(--sp-1);
 	}
 	.destination {
@@ -424,16 +401,12 @@
 		flex-direction: column;
 		gap: var(--sp-1);
 		max-width: 480px;
-		padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
-		border-left: 2px solid transparent;
-	}
-	.destination.dirty {
-		border-left-color: var(--accent);
-	}
-	.destination.invalid {
-		border-left-color: var(--bad);
+		padding: var(--sp-2) 0;
 	}
 	.destination .caption {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-2);
 		font-weight: 500;
 	}
 	.destination .help,
@@ -447,7 +420,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--sp-2);
-		padding-left: var(--sp-3);
 	}
 	@media (max-width: 860px) {
 		.modules {

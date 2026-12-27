@@ -211,10 +211,10 @@
 
 	/** The website, format and status under a title: MangaBaka's status when it knows one,
 	 * else the list's. */
-	function subtitle(item: ListItem): string {
+	function facts(item: ListItem): string[] {
 		const site = names.get(item.module_id) ?? item.module_id;
 		const status = PUBLICATION[item.publication] ?? STATUS[item.status];
-		return [site, FORMAT[item.format], status].filter(Boolean).join(' · ');
+		return [site, FORMAT[item.format], status].filter((f): f is string => !!f);
 	}
 
 	/** The options of a MangaBaka facet: every known value, then the titles without one. */
@@ -253,7 +253,7 @@
 					onclick={() => (filtersOpen = false)}
 				></button>
 			{/if}
-			<aside class="facets" class:open={filtersOpen} aria-label="Filters">
+			<aside class="facets scrolls" class:open={filtersOpen} aria-label="Filters">
 				<div class="drawer-head">
 					<h2>Filters</h2>
 					<button class="btn ghost sm" type="button" onclick={() => (filtersOpen = false)}
@@ -265,12 +265,9 @@
 					{#key selected.id}
 						<ListActions {api} store={events} module={selected} onfinished={afterJob} />
 					{/key}
-				{:else}
-					<p class="small muted">Searching every selected website’s list.</p>
 				{/if}
 				<fieldset class="group">
-					<legend class="group-head">Website filters</legend>
-					<p class="small muted">From each website’s list.</p>
+					<legend class="group-head" title="From each website’s list">Website filters</legend>
 					<div class="field">
 						<label class="label" for="status">Status</label>
 						<select id="status" class="input" bind:value={status}>
@@ -285,8 +282,7 @@
 				</fieldset>
 				{#if mangabaka?.available}
 					<fieldset class="group">
-						<legend class="group-head">Metadata filters</legend>
-						<p class="small muted">From MangaBaka.</p>
+						<legend class="group-head" title="From MangaBaka">Metadata filters</legend>
 						{#if mangabaka.downloaded}
 							<div class="field">
 								<label class="label" for="format">Format</label>
@@ -348,7 +344,9 @@
 								<a class="card" href={seriesHref(item)}>
 									<CoverThumb src={loadCovers ? item.cover_url : null} title={item.title} />
 									<span class="t">{item.title}</span>
-									<span class="small muted">{subtitle(item)}</span>
+									<span class="facts small muted">
+										{#each facts(item) as fact (fact)}<span>{fact}</span>{/each}
+									</span>
 								</a>
 							</li>
 						{/each}
@@ -365,7 +363,7 @@
 						{#if selected && !selected.list_size}
 							{selected.name} has no list yet.
 						{:else}
-							No titles match. Loosen the genre filter or the search.
+							No titles match.
 						{/if}
 					</p>
 				{/if}
@@ -387,11 +385,11 @@
 		top: 76px;
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-4);
+		gap: var(--sp-5);
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-lg);
-		padding: 14px;
+		padding: var(--sp-4);
 		max-height: calc(100vh - 96px);
 		overflow: auto;
 	}
@@ -405,9 +403,8 @@
 		flex-direction: column;
 		gap: var(--sp-3);
 		margin: 0;
-		padding: var(--sp-4) 0 0;
+		padding: 0;
 		border: 0;
-		border-top: 1px solid var(--line);
 		min-width: 0;
 	}
 	/* Floated, the legend is laid out as a flex item instead of sitting in the border. */
@@ -420,7 +417,7 @@
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
+		gap: var(--sp-1);
 	}
 	.results {
 		flex: 1;
@@ -452,6 +449,11 @@
 		gap: 6px;
 		color: inherit;
 		text-decoration: none;
+	}
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 10px;
 	}
 	.t {
 		font-weight: 600;

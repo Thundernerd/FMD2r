@@ -23,7 +23,7 @@
 	onMount(() => dialog?.showModal());
 </script>
 
-<dialog class="dialog" bind:this={dialog} aria-labelledby="import-title" {onclose}>
+<dialog class="dialog import" bind:this={dialog} aria-labelledby="import-title" {onclose}>
 	<header>
 		<h2 id="import-title">Import from FMD2</h2>
 		<button class="btn ghost sm" type="button" onclick={() => dialog?.close()}>Close</button>
@@ -32,32 +32,7 @@
 </dialog>
 
 <style>
-	.dialog {
-		width: min(640px, calc(100vw - 32px));
-		max-height: calc(100vh - 48px);
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		background: var(--surface);
-		color: var(--fg);
-		box-shadow: var(--shadow);
-		padding: var(--sp-4);
-	}
-	.dialog[open] {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-3);
-	}
-	.dialog::backdrop {
-		background: var(--scrim);
-	}
-	header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--sp-2);
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--fs-lg);
+	.import {
+		--dialog-w: 640px;
 	}
 </style>

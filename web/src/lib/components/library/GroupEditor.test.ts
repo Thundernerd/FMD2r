@@ -54,18 +54,22 @@ async function listed(): Promise<string[]> {
 describe('GroupEditor', () => {
 	it('lists the groups with their series counts', async () => {
 		setup([SHOUNEN, SEINEN], { 1: 12 });
-		await waitFor(async () => expect(await listed()).toEqual(['Shounen · 12', 'Seinen · 0']));
+		await waitFor(async () =>
+			expect(await listed()).toEqual(['Shounen 12 series', 'Seinen 0 series'])
+		);
 	});
 
 	it('adds a group and says when the name is taken', async () => {
 		const { api, onchange } = setup([SHOUNEN]);
-		await waitFor(async () => expect(await listed()).toEqual(['Shounen · 0']));
+		await waitFor(async () => expect(await listed()).toEqual(['Shounen 0 series']));
 
 		const name = screen.getByRole('textbox', { name: 'New group' });
 		await fireEvent.input(name, { target: { value: 'Seinen' } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 		expect(api.createGroup).toHaveBeenCalledWith('Seinen', null);
-		await waitFor(async () => expect(await listed()).toEqual(['Shounen · 0', 'Seinen · 0']));
+		await waitFor(async () =>
+			expect(await listed()).toEqual(['Shounen 0 series', 'Seinen 0 series'])
+		);
 		expect(onchange).toHaveBeenCalled();
 
 		await fireEvent.input(name, { target: { value: 'shounen' } });
@@ -84,7 +88,7 @@ describe('GroupEditor', () => {
 		await fireEvent.input(name, { target: { value: 'Action' } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 		expect(api.updateGroup).toHaveBeenCalledWith(1, { name: 'Action', rule: null });
-		await waitFor(async () => expect(await listed()).toEqual(['Action · 0']));
+		await waitFor(async () => expect(await listed()).toEqual(['Action 0 series']));
 	});
 
 	it('adds a group that collects series by tag, and one by format', async () => {
@@ -102,7 +106,9 @@ describe('GroupEditor', () => {
 		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 		expect(api.createGroup).toHaveBeenCalledWith('Romance', { kind: 'tag', value: 'Romance' });
-		await waitFor(async () => expect(await listed()).toEqual(['Romance · 0 · auto: tag Romance']));
+		await waitFor(async () =>
+			expect(await listed()).toEqual(['Romance 0 series auto: tag Romance'])
+		);
 
 		await fireEvent.input(name, { target: { value: 'Webtoons' } });
 		await fireEvent.change(screen.getByRole('combobox', { name: 'Auto-add' }), {
@@ -120,15 +126,17 @@ describe('GroupEditor', () => {
 		});
 		await waitFor(async () =>
 			expect(await listed()).toEqual([
-				'Romance · 0 · auto: tag Romance',
-				'Webtoons · 0 · auto: Manhwa'
+				'Romance 0 series auto: tag Romance',
+				'Webtoons 0 series auto: Manhwa'
 			])
 		);
 	});
 
 	it("edits a group's rule and can clear it", async () => {
 		const { api } = setup([{ ...SHOUNEN, rule: { kind: 'tag', value: 'Action' } }], { 1: 3 });
-		await waitFor(async () => expect(await listed()).toEqual(['Shounen · 3 · auto: tag Action']));
+		await waitFor(async () =>
+			expect(await listed()).toEqual(['Shounen 3 series auto: tag Action'])
+		);
 		await fireEvent.click(screen.getByRole('button', { name: 'Edit Shounen' }));
 
 		const tag = screen.getByRole('textbox', { name: 'Tag of Shounen' });
@@ -140,7 +148,7 @@ describe('GroupEditor', () => {
 			rule: { kind: 'tag', value: 'Martial Arts' }
 		});
 		await waitFor(async () =>
-			expect(await listed()).toEqual(['Shounen · 3 · auto: tag Martial Arts'])
+			expect(await listed()).toEqual(['Shounen 3 series auto: tag Martial Arts'])
 		);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Edit Shounen' }));
@@ -149,7 +157,7 @@ describe('GroupEditor', () => {
 		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 		expect(api.updateGroup).toHaveBeenLastCalledWith(1, { name: 'Shounen', rule: null });
-		await waitFor(async () => expect(await listed()).toEqual(['Shounen · 3']));
+		await waitFor(async () => expect(await listed()).toEqual(['Shounen 3 series']));
 	});
 
 	it('moves a group up and down', async () => {
@@ -157,7 +165,7 @@ describe('GroupEditor', () => {
 		await fireEvent.click(await screen.findByRole('button', { name: 'Move Dropped up' }));
 		expect(api.reorderGroups).toHaveBeenCalledWith([1, 3, 2]);
 		await waitFor(async () =>
-			expect(await listed()).toEqual(['Shounen · 0', 'Dropped · 0', 'Seinen · 0'])
+			expect(await listed()).toEqual(['Shounen 0 series', 'Dropped 0 series', 'Seinen 0 series'])
 		);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Move Shounen down' }));
@@ -175,6 +183,6 @@ describe('GroupEditor', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 		expect(api.deleteGroup).toHaveBeenCalledWith(1);
-		await waitFor(async () => expect(await listed()).toEqual(['Seinen · 0']));
+		await waitFor(async () => expect(await listed()).toEqual(['Seinen 0 series']));
 	});
 });

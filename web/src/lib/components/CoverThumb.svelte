@@ -41,7 +41,7 @@
 
 <span class="frame" use:onScreen>
 	{#if !loaded}
-		<span class="cover blank" style:--h={hue(title)} aria-hidden="true">{title}</span>
+		<span class="cover blank" style:--h={hue(title)} aria-hidden="true"></span>
 	{/if}
 	{#if showImage}
 		<img
@@ -61,7 +61,7 @@
 		display: block;
 		width: 100%;
 		aspect-ratio: 5 / 7;
-		border-radius: 4px;
+		border-radius: var(--r);
 		overflow: hidden;
 	}
 	:global(a:hover) .frame {
@@ -83,18 +83,22 @@
 	img.cover.loaded {
 		opacity: 1;
 	}
+	/* A gradient that uses an unset tone is invalid, so `var()` goes on to its fallback: the gradient of
+	   both tones, of the only one set, or else the plain tile. */
 	.cover.blank {
-		display: flex;
-		align-items: flex-end;
-		box-sizing: border-box;
-		padding: 6px;
-		color: var(--on-cover);
-		font: 700 var(--fs-ui)/1.1 var(--f-display);
-		background: linear-gradient(
+		--top: hsl(var(--h) var(--cover-tone-top));
+		--bottom: hsl(calc(var(--h) + 40) var(--cover-tone-bottom));
+		--both: linear-gradient(160deg, var(--top), var(--bottom));
+		--top-only: linear-gradient(
 			160deg,
-			hsl(var(--h) var(--cover-tone-top)),
-			hsl(calc(var(--h) + 40) var(--cover-tone-bottom))
+			var(--top),
+			hsl(calc(var(--h) + 40) var(--cover-other-bottom))
 		);
-		text-shadow: var(--on-cover-shadow);
+		--bottom-only: linear-gradient(160deg, hsl(var(--h) var(--cover-other-top)), var(--bottom));
+		--plain: light-dark(
+			hsl(var(--h) var(--cover-plain-light)),
+			hsl(var(--h) var(--cover-plain-dark))
+		);
+		background: var(--both, var(--top-only, var(--bottom-only, var(--plain))));
 	}
 </style>

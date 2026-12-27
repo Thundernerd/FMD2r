@@ -49,18 +49,12 @@
 	</p>
 {:else}
 	<p>
-		FMD2r downloads manga from hundreds of websites, keeps a library of the series you follow and
-		downloads their new chapters. It runs the website modules of Free Manga Downloader 2 (FMD2).
+		FMD2r keeps a library of the series you follow and downloads their new chapters. Choose where
+		those are saved and which websites to use.
 	</p>
-	<p>A few questions get it ready:</p>
-	<ul class="covers">
-		<li>where downloads are saved, and in which format;</li>
-		<li>which websites to browse in Discover;</li>
-		<li>the optional MangaBaka database, for better series details.</li>
-	</ul>
-	<p class="small muted">
+	<p>
 		{#if settings.general.setup_completed}
-			Each step starts from your current settings; change what you like.
+			Each step starts from your current settings.
 		{:else}
 			Each choice is saved as you go, and can be changed later in Settings.
 		{/if}
@@ -68,7 +62,7 @@
 
 	{#if !settings.general.setup_completed}
 		<div class="restore">
-			<p>Moving FMD2r? Restore the backup you downloaded with “Download backup” in its settings.</p>
+			<p>Moving FMD2r? Restore the backup you downloaded from its settings.</p>
 			{#if restoring}
 				<label class="field">
 					<span class="label">FMD2r backup, zipped</span>
@@ -99,19 +93,14 @@
 {/if}
 
 <style>
-	p,
-	ul {
+	p {
 		margin: 0;
-	}
-	.covers {
-		padding-left: var(--sp-5);
 	}
 	.restore {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
-		padding-top: var(--sp-3);
-		border-top: 1px solid var(--line);
+		gap: var(--sp-3);
+		margin-top: var(--sp-3);
 	}
 	.bad {
 		color: var(--bad);

@@ -18,7 +18,6 @@
 	}
 </script>
 
-<p>Coming from FMD2? Import your library and settings.</p>
 {#if open}
 	<ImportFlow
 		{api}
@@ -37,9 +36,9 @@
 		}}
 	/>
 {:else}
-	<p class="small muted">
-		The library, downloads, website settings and accounts come along, and the next steps start from
-		FMD2's download folder, format and websites.
+	<p>
+		Coming from Free Manga Downloader 2 (FMD2)? Import its library, downloads, settings and
+		accounts. The next steps then start from those.
 	</p>
 	<div>
 		<button class="btn primary" type="button" onclick={() => (open = true)}>Import</button>

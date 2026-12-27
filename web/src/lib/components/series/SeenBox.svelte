@@ -53,10 +53,10 @@
 
 <section class="box" aria-label="Seen">
 	<div class="actions">
-		<button class="btn" type="button" disabled={count === 0 || busy} onclick={() => mark(true)}>
+		<button class="btn sm" type="button" disabled={count === 0 || busy} onclick={() => mark(true)}>
 			Mark seen
 		</button>
-		<button class="btn" type="button" disabled={count === 0 || busy} onclick={() => mark(false)}>
+		<button class="btn sm" type="button" disabled={count === 0 || busy} onclick={() => mark(false)}>
 			Mark unseen
 		</button>
 	</div>
@@ -69,11 +69,7 @@
 	.box {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		padding: 12px 14px;
+		gap: var(--sp-2);
 	}
 	.actions {
 		display: flex;

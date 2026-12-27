@@ -68,27 +68,6 @@
 </dialog>
 
 <style>
-	.dialog {
-		width: min(520px, calc(100vw - 32px));
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
-		background: var(--surface);
-		color: var(--fg);
-		box-shadow: var(--shadow);
-		padding: var(--sp-4);
-	}
-	.dialog[open] {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-3);
-	}
-	.dialog::backdrop {
-		background: var(--scrim);
-	}
-	h2 {
-		margin: 0;
-		font-size: var(--fs-lg);
-	}
 	p {
 		margin: 0;
 	}

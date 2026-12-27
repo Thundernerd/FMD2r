@@ -133,9 +133,7 @@ describe('the settings page', () => {
 		expect(link.getAttribute('href')).toBe('http://fmd2r.test/api/backup');
 		expect(link.hasAttribute('download')).toBe(true);
 		expect(
-			screen.getByText(
-				'Includes your library, settings and saved logins. Keep it private: it holds the key to your saved passwords.'
-			)
+			screen.getByText('Keep it private: it holds the key to your saved passwords.')
 		).toBeTruthy();
 	});
 
@@ -227,7 +225,11 @@ describe('the settings page', () => {
 
 	it('offers to repoint the library series in a destination whose folder changed; "Leave them" only saves', async () => {
 		await open('#section-saveto');
-		const downloads = within(screen.getByRole('group', { name: 'Downloads' }));
+		const downloads = within(
+			within(screen.getByRole('region', { name: 'Save to' })).getByRole('group', {
+				name: 'Downloads'
+			})
+		);
 		const folder = downloads.getByRole('textbox', { name: 'Folder' });
 		// No series downloads to the old folder: nothing to offer.
 		await fireEvent.input(folder, { target: { value: '/data/downloads' } });

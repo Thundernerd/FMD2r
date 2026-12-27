@@ -22,7 +22,7 @@ describe('MangaBakaHint', () => {
 
 		const hint = screen.getByRole('note');
 		expect(hint.textContent?.replace(/\s+/g, ' ')).toContain(
-			'Get formats, publication status and descriptions for list titles from MangaBaka (~390 MB download).'
+			'Add formats, publication status and descriptions to these titles (390 MB download).'
 		);
 		const link = screen.getByRole('link', { name: /MangaBaka database/ });
 		expect(link.getAttribute('href')).toBe('/settings#section-metadata');

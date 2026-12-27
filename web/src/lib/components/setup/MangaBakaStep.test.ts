@@ -51,7 +51,7 @@ describe('the MangaBaka setup step', () => {
 		const text = document.body.textContent ?? '';
 		expect(text).toContain('390 MB');
 		expect(text).toMatch(/covers/i);
-		expect(text).toMatch(/Settings/);
+		expect(text).toMatch(/none is sent to MangaBaka/);
 
 		await fireEvent.click(await screen.findByRole('button', { name: 'Download now' }));
 		expect(download).toHaveBeenCalledOnce();

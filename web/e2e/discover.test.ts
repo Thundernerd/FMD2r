@@ -101,7 +101,7 @@ test('Discover lists only the websites selected in Settings', async ({ page }, i
 	await page.goto('/settings#section-websites');
 	const websites = page.getByRole('region', { name: 'Websites', exact: true });
 	await websites.getByRole('button', { name: 'Select none' }).click();
-	await expect(websites.getByRole('status')).toHaveText(/^0 of \d+ websites selected$/);
+	await expect(websites.getByRole('status')).toHaveText(/^0 of \d+ selected$/);
 	await websites.getByRole('checkbox', { name: 'MangaDex' }).check();
 	await websites.getByRole('checkbox', { name: 'Webtoons' }).check();
 	const bar = page.getByRole('region', { name: 'Save changes' });

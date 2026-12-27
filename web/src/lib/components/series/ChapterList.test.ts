@@ -44,7 +44,7 @@ describe('ChapterList', () => {
 
 		const rows = () => [...document.querySelectorAll('.row')].map((r) => r.textContent);
 		expect(rows()).toEqual([
-			expect.stringMatching(/Chapter 1\s*✓ seen/),
+			expect.stringMatching(/Chapter 1\s*Seen/),
 			expect.not.stringContaining('✓')
 		]);
 
@@ -79,12 +79,12 @@ describe('ChapterList', () => {
 		flushSync();
 
 		const rows = [...document.querySelectorAll('.row')];
-		expect(rows[0]?.textContent).toMatch(/Chapter 1\s*missing from disk/);
-		expect(rows[0]?.textContent).not.toContain('✓ seen');
+		expect(rows[0]?.textContent).toMatch(/Chapter 1\s*Missing from disk/);
+		expect(rows[0]?.textContent).not.toContain('Seen');
 		expect(rows[0]?.querySelector('.missing')?.getAttribute('title')).toBe(
 			"Seen, but its file isn't in /downloads/One Piece"
 		);
-		expect(rows[1]?.textContent).toMatch(/Chapter 2\s*✓ seen/);
+		expect(rows[1]?.textContent).toMatch(/Chapter 2\s*Seen/);
 	});
 
 	it('calls a seen chapter seen when whether it is on disk is unknown', () => {
@@ -96,7 +96,7 @@ describe('ChapterList', () => {
 		flushSync();
 
 		const row = document.querySelector('.row')?.textContent;
-		expect(row).toMatch(/Chapter 1\s*✓ seen/);
+		expect(row).toMatch(/Chapter 1\s*Seen/);
 		expect(row).not.toContain('missing');
 	});
 });

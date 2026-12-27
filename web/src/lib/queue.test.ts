@@ -60,7 +60,7 @@ describe('queue store', () => {
 		expect(store.groups.map((g) => [g.label, titles(g.tasks)])).toEqual([
 			['Downloading', ['Kagurabachi', 'Omniscient Reader']],
 			['Waiting', ['Blue Lock']],
-			['Stopped / failed', ['Apothecary Diaries', 'Vagabond']],
+			['Stopped or failed', ['Apothecary Diaries', 'Vagabond']],
 			['Finished', ['Blame!']]
 		]);
 		expect(store.counts).toEqual({ downloading: 2, waiting: 1, stopped: 2, finished: 1 });
@@ -76,7 +76,7 @@ describe('queue store', () => {
 
 		store.filter.text = '';
 		store.filter.status = 'stopped';
-		expect(store.groups.map((g) => g.label)).toEqual(['Stopped / failed']);
+		expect(store.groups.map((g) => g.label)).toEqual(['Stopped or failed']);
 		// Counts keep every group so the status chips can show them.
 		expect(store.counts.finished).toBe(1);
 
@@ -148,19 +148,6 @@ describe('queue store', () => {
 		expect(store.rate).toBe(3_000_000);
 		// Newest first: task 2, never downloaded, counts from when it was added.
 		expect(store.groups.at(-1)?.tasks.map((t) => t.id)).toEqual([6, 2]);
-	});
-
-	it('keeps the speed history of the last samples, one per sample() call', () => {
-		const store = new QueueStore({ historySize: 3 });
-		store.load(queue());
-		store.sample();
-		store.progress(progress({ id: 1, bytes_per_sec: 1_000_000 }));
-		store.sample();
-		store.status({ id: 1, status: 'stopped', error: null });
-		store.status({ id: 2, status: 'stopped', error: null });
-		store.sample();
-		store.sample();
-		expect(store.history).toEqual([1_500_000, 0, 0]);
 	});
 
 	it('records a failed status with its error', () => {

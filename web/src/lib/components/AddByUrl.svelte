@@ -5,9 +5,16 @@
 
 	let { api }: { api: Api } = $props();
 
+	const PLACEHOLDER = 'Paste a manga URL';
+	/** Where the whole one doesn't fit, as on a small phone with a larger text size. */
+	const SHORT_PLACEHOLDER = 'Paste URL';
+
 	let url = $state('');
 	let busy = $state(false);
 	let error = $state<string | null>(null);
+	/** The field's width, and the width it needs to show the whole placeholder. */
+	let width = $state(0);
+	let needed = $state(0);
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -20,7 +27,7 @@
 		try {
 			const series = await api.resolveUrl(value);
 			if (!series) {
-				error = 'No module handles this URL.';
+				error = 'FMD2r doesn’t support this website.';
 				return;
 			}
 			url = '';
@@ -33,33 +40,74 @@
 	}
 </script>
 
-<form class="add" onsubmit={submit}>
+<form class="add" class:empty={!url} onsubmit={submit}>
 	<input
-		class="input"
 		type="text"
 		inputmode="url"
-		placeholder="Paste a manga URL"
+		placeholder={needed > width ? SHORT_PLACEHOLDER : PLACEHOLDER}
 		aria-label="Manga URL"
 		bind:value={url}
+		bind:offsetWidth={width}
 		oninput={() => (error = null)}
 	/>
-	<button class="btn primary" type="submit" disabled={busy}>Add</button>
+	<span class="sizer" aria-hidden="true" bind:offsetWidth={needed}>{PLACEHOLDER}</span>
+	<button class="btn" type="submit" disabled={busy}>Add</button>
 	{#if error}
 		<p class="error" role="alert">{error}</p>
 	{/if}
 </form>
 
 <style>
+	/* One box around the field and its button: the form has the border and the focus ring. */
 	.add {
 		position: relative;
 		flex: 1;
 		display: flex;
-		gap: 6px;
+		align-items: stretch;
+		min-height: 32px;
 		min-width: 0;
-		max-width: 460px;
+		max-width: 400px;
+		border: 1px solid var(--line);
+		border-radius: var(--r);
+		background: var(--surface);
 	}
-	.add .input {
+	.add:has(:focus-visible) {
+		outline: var(--focus-w) solid var(--accent);
+		outline-offset: 1px;
+	}
+	input {
 		flex: 1;
+		min-width: 0;
+		padding: 4px 9px;
+		border: 0;
+		border-radius: inherit;
+		background: none;
+	}
+	/* Never seen: its width is what the placeholder needs, with the field's padding. */
+	.sizer {
+		position: absolute;
+		padding: 0 9px;
+		white-space: nowrap;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	input:focus-visible,
+	.btn:focus-visible {
+		outline: none;
+	}
+	.btn {
+		flex: none;
+		min-width: 44px;
+		min-height: 0;
+		padding: 0 11px;
+		border: 0;
+		border-radius: 0 calc(var(--r) - 1px) calc(var(--r) - 1px) 0;
+	}
+	/* The ring is around the whole box, so the colour tells the button has the focus. */
+	.btn:enabled:hover,
+	.btn:focus-visible {
+		background: var(--accent);
+		color: var(--accent-fg);
 	}
 	.error {
 		position: absolute;
@@ -73,5 +121,15 @@
 		font-size: var(--fs-sm);
 		box-shadow: var(--shadow);
 		z-index: 30;
+	}
+
+	/* Phones: an empty field needs all its width for the placeholder. */
+	@media (max-width: 860px) {
+		.btn {
+			padding: 0 8px;
+		}
+		.empty .btn {
+			display: none;
+		}
 	}
 </style>

@@ -14,7 +14,6 @@
 	}
 </script>
 
-<p>How should chapters be saved? You can change this later in Settings.</p>
 <fieldset class="formats">
 	<legend class="visually-hidden">Save chapters as</legend>
 	{#each OUTPUT_FORMATS as choice (choice.value)}
@@ -50,8 +49,7 @@
 	.formats {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
-		margin: 0;
+		margin: 0 calc(-1 * var(--sp-3));
 		padding: 0;
 		border: none;
 	}
@@ -59,13 +57,13 @@
 		display: flex;
 		align-items: flex-start;
 		gap: var(--sp-3);
-		padding: var(--sp-3);
-		border: 1px solid var(--line);
-		border-radius: var(--r-lg);
+		padding: var(--sp-2) var(--sp-3);
+		border-radius: var(--r);
 		cursor: pointer;
 	}
+	.format:hover,
 	.format.selected {
-		border-color: var(--accent);
+		background: var(--surface-2);
 	}
 	.format input {
 		margin: 4px 0 0;
@@ -73,7 +71,6 @@
 	.text {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-1);
 	}
 	.name {
 		font-weight: 600;

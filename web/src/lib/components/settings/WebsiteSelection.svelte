@@ -60,8 +60,7 @@
 
 <div class="websites">
 	<p class="small muted">
-		The websites Discover lists and searches. Adding by URL, the library and the series page work
-		with every website.
+		Discover lists and searches these. Everything else works with every website.
 	</p>
 	<div class="toolbar">
 		<input
@@ -78,7 +77,7 @@
 		>
 	</div>
 	<p class="small muted" role="status">
-		{count} of {loaded.size} websites selected
+		{count} of {loaded.size} selected
 	</p>
 	{#each groups as group (group.category)}
 		<fieldset class="group">

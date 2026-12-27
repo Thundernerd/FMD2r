@@ -11,21 +11,12 @@
 		<div class="hero">
 			<div class="shape cover"></div>
 			<div class="meta">
-				<div class="kicker">
-					<span class="shape line w-80"></span>
-					<span class="shape pill"></span>
-				</div>
 				<span class="shape title"></span>
 				<span class="shape line w-280"></span>
 				<div class="facts">
 					<span class="shape fact"></span>
 					<span class="shape fact"></span>
 					<span class="shape fact"></span>
-				</div>
-				<div class="genres">
-					<span class="shape pill wide"></span>
-					<span class="shape pill wide"></span>
-					<span class="shape pill wide"></span>
 				</div>
 				<div class="summary">
 					<span class="shape line w-full"></span>
@@ -86,29 +77,13 @@
 	.shapes {
 		display: flex;
 		flex-direction: column;
-		gap: 18px;
+		gap: var(--sp-5);
 	}
 	.shape {
 		display: block;
 		flex: none;
 		border-radius: var(--r);
-		background: linear-gradient(90deg, var(--surface-2) 0%, var(--line) 50%, var(--surface-2) 100%)
-			0 0 / 200% 100%;
-		animation: shimmer 1.6s ease-in-out infinite;
-	}
-	@keyframes shimmer {
-		from {
-			background-position: 100% 0;
-		}
-		to {
-			background-position: -100% 0;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.shape {
-			animation: none;
-			background: var(--surface-2);
-		}
+		background: var(--surface-2);
 	}
 
 	/* SeriesHeader */
@@ -128,7 +103,6 @@
 		flex-direction: column;
 		gap: 10px;
 	}
-	.kicker,
 	.facts,
 	.strip,
 	.row {
@@ -140,11 +114,6 @@
 		gap: 22px;
 		flex-wrap: wrap;
 	}
-	.genres {
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
-	}
 	.actions {
 		display: flex;
 		gap: var(--sp-2);
@@ -154,7 +123,6 @@
 		flex-direction: column;
 		gap: 8px;
 		padding: 4px 0;
-		max-width: 65ch;
 	}
 	.line {
 		height: 12px;
@@ -185,15 +153,6 @@
 		width: 76px;
 		height: 22px;
 	}
-	.pill {
-		width: 64px;
-		height: 18px;
-		border-radius: var(--r-pill);
-	}
-	.pill.wide {
-		width: 76px;
-		height: 22px;
-	}
 	.title {
 		width: 60%;
 		max-width: 420px;
@@ -209,7 +168,7 @@
 	}
 	.button.sm {
 		width: 56px;
-		height: 24px;
+		height: 26px;
 	}
 	.end {
 		margin-left: auto;
@@ -218,13 +177,12 @@
 	/* ChapterList and DownloadBox */
 	.card {
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-lg);
 		overflow: hidden;
 	}
 	.strip {
-		padding: 10px 14px;
-		border-bottom: 1px solid var(--line);
+		padding: var(--sp-3) var(--sp-4) 0;
 	}
 	/* As tall as ChapterList's `.rows` once it holds a series' worth of chapters. */
 	.rows {
@@ -233,9 +191,8 @@
 	}
 	.row {
 		height: 36px;
-		padding: 0 14px;
+		padding: 0 var(--sp-4);
 		gap: 10px;
-		border-bottom: 1px solid var(--line);
 	}
 	.check {
 		width: 15px;
@@ -246,7 +203,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		padding: 12px 14px;
+		padding: var(--sp-4);
 	}
 	.fields {
 		display: flex;

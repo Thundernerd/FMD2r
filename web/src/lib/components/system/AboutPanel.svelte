@@ -87,10 +87,6 @@
 					</td>
 				</tr>
 				<tr><th scope="row">Modules loaded</th><td class="num">{about.module_count}</td></tr>
-				<tr class:failed={about.load_failures.length > 0}>
-					<th scope="row">Load failures</th>
-					<td class="num">{about.load_failures.length}</td>
-				</tr>
 				<tr>
 					<th scope="row">XPath backend</th>
 					<td class="mono">{about.xpath_backend ?? 'unknown'}</td>
@@ -110,10 +106,7 @@
 		</table>
 
 		<h2>Tools</h2>
-		<table class="table tools">
-			<thead>
-				<tr><th scope="col">Tool</th><th scope="col">Status</th><th scope="col">Detail</th></tr>
-			</thead>
+		<table class="table tools" aria-label="Tools">
 			<tbody>
 				{#each about.tools as tool (tool.name)}
 					<tr class:failed={!tool.ok}>
@@ -125,10 +118,8 @@
 			</tbody>
 		</table>
 
-		<h2>Module load failures</h2>
-		{#if about.load_failures.length === 0}
-			<p class="muted small">Every module loaded.</p>
-		{:else}
+		{#if about.load_failures.length > 0}
+			<h2>Module load failures</h2>
 			<ul class="failures">
 				{#each about.load_failures as failure (failure.module)}
 					<li>
@@ -151,12 +142,12 @@
 
 	<h2>Credits</h2>
 	<p class="small credits">
-		List titles’ formats, publication statuses and descriptions come from
+		Series formats, statuses and descriptions come from
 		<a href="https://mangabaka.org" target="_blank" rel="noreferrer">MangaBaka</a>, under its
 		<a href="https://mangabaka.org/about/data-license" target="_blank" rel="noreferrer"
 			>data licence (CC BY-NC-SA 4.0)</a
-		>. Fields MangaBaka takes from AniList, MyAnimeList, MangaUpdates and other providers keep those
-		providers’ terms. Each install downloads its own copy; none is shipped with FMD2r.
+		>. Fields it takes from AniList, MyAnimeList, MangaUpdates and other providers keep those
+		providers’ terms.
 	</p>
 </div>
 
@@ -170,35 +161,36 @@
 	.head {
 		display: flex;
 		align-items: center;
-		gap: var(--sp-2);
-	}
-	.head h2 {
-		flex: 1;
+		gap: var(--sp-3);
 	}
 	h2 {
 		font-size: var(--fs-lg);
 	}
+	h2:not(.head h2) {
+		margin-top: var(--sp-3);
+	}
 	.credits {
 		margin: 0;
-		max-width: 65ch;
 	}
 	.table {
 		width: 100%;
 		border-collapse: collapse;
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-lg);
 		overflow: hidden;
 	}
 	th,
 	td {
 		text-align: left;
-		padding: 7px var(--sp-3);
-		border-bottom: 1px solid var(--line);
+		padding: 6px var(--sp-4);
 		vertical-align: top;
 	}
-	tbody tr:last-child > * {
-		border-bottom: 0;
+	tr:first-child > * {
+		padding-top: var(--sp-3);
+	}
+	tr:last-child > * {
+		padding-bottom: var(--sp-3);
 	}
 	tbody th {
 		font-weight: 500;
@@ -207,32 +199,15 @@
 	.tools tbody th {
 		width: auto;
 	}
-	thead th {
-		font-size: var(--fs-xs);
-		text-transform: uppercase;
-		letter-spacing: 0.07em;
-		color: var(--muted);
-	}
 	.detail {
 		overflow-wrap: anywhere;
 	}
 	.verdict {
-		font-size: var(--fs-xs);
-		font-weight: 600;
-		border-radius: var(--r-pill);
-		padding: 1px 8px;
-		background: var(--ok-soft);
-		color: var(--ok);
-	}
-	tr.failed {
-		background: var(--bad-soft);
-	}
-	tr.failed > * {
-		color: var(--bad);
+		white-space: nowrap;
 	}
 	tr.failed .verdict {
-		background: var(--bad);
-		color: var(--surface);
+		color: var(--bad);
+		font-weight: 600;
 	}
 	.failures {
 		list-style: none;
@@ -248,10 +223,9 @@
 		align-items: center;
 		gap: var(--sp-2);
 		background: var(--surface);
-		border: 1px solid var(--line);
-		border-left: 3px solid var(--bad);
-		border-radius: var(--r);
-		padding: var(--sp-2) var(--sp-3);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-lg);
+		padding: var(--sp-3) var(--sp-4);
 	}
 	.failures .detail {
 		flex: 1 1 200px;
