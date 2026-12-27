@@ -69,12 +69,8 @@ export type FinishedSort = 'newest' | 'oldest';
 export interface QueueStoreOptions {
 	/** Fetches the whole queue; called when frames mention tasks the store has not seen. */
 	refresh?: () => Promise<TaskQueue>;
-	/** Speed samples kept for the graph. */
-	historySize?: number;
 }
 
-/** Five minutes of one sample a second. */
-const HISTORY_SIZE = 300;
 /** How long frames are collected before one refetch covers them all. */
 const REFRESH_DELAY_MS = 300;
 
@@ -89,8 +85,6 @@ export class QueueStore {
 	pausedUntil = $state<string | null>(null);
 	filter = $state<QueueFilter>({ text: '', status: 'all', from: '', to: '' });
 	finishedSort = $state<FinishedSort>('newest');
-	/** Total download speed samples, oldest first. */
-	history = $state<number[]>([]);
 
 	active = $derived(this.tasks.filter((t) => groupOf(t.status) === 'downloading'));
 	/** IDs of the waiting tasks, in the order they start. */
@@ -116,14 +110,12 @@ export class QueueStore {
 	);
 
 	#refresh: QueueStoreOptions['refresh'];
-	#historySize: number;
 	#timer: ReturnType<typeof setTimeout> | null = null;
 	/** Changes frames made while a refetch is in flight, re-applied over its (older) answer. */
 	#inFlight: Record<number, Partial<TaskSummary> | null> | null = null;
 
-	constructor({ refresh, historySize = HISTORY_SIZE }: QueueStoreOptions = {}) {
+	constructor({ refresh }: QueueStoreOptions = {}) {
 		this.#refresh = refresh;
-		this.#historySize = historySize;
 	}
 
 	load(tasks: TaskSummary[]): void {
@@ -166,11 +158,6 @@ export class QueueStore {
 
 	reordered(): void {
 		this.resync();
-	}
-
-	/** Records the current total speed for the graph. */
-	sample(): void {
-		this.history = [...this.history, this.rate].slice(-this.#historySize);
 	}
 
 	/** Refetches the whole queue soon, once for any number of calls in a short while. */

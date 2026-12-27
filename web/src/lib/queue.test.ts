@@ -150,19 +150,6 @@ describe('queue store', () => {
 		expect(store.groups.at(-1)?.tasks.map((t) => t.id)).toEqual([6, 2]);
 	});
 
-	it('keeps the speed history of the last samples, one per sample() call', () => {
-		const store = new QueueStore({ historySize: 3 });
-		store.load(queue());
-		store.sample();
-		store.progress(progress({ id: 1, bytes_per_sec: 1_000_000 }));
-		store.sample();
-		store.status({ id: 1, status: 'stopped', error: null });
-		store.status({ id: 2, status: 'stopped', error: null });
-		store.sample();
-		store.sample();
-		expect(store.history).toEqual([1_500_000, 0, 0]);
-	});
-
 	it('records a failed status with its error', () => {
 		const store = new QueueStore();
 		store.load(queue());

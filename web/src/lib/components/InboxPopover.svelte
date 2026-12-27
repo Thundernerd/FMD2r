@@ -190,6 +190,16 @@
 		z-index: 30;
 		padding: var(--sp-3);
 	}
+	/* Narrow phones: placed from the top bar's edge, so it stays on screen beside a Log out button. */
+	@media (max-width: 560px) {
+		.inbox {
+			position: static;
+		}
+		.pop {
+			right: var(--sp-4);
+			top: 52px;
+		}
+	}
 	.item-actions {
 		display: flex;
 		gap: var(--sp-1);

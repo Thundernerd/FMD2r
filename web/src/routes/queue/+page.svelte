@@ -3,16 +3,12 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page as route } from '$app/state';
 	import { api, events } from '#lib/app.ts';
-	import SpeedGraph from '#lib/components/queue/SpeedGraph.svelte';
 	import TaskRow from '#lib/components/queue/TaskRow.svelte';
 	import { filterFromQuery, filterQuery } from '#lib/queue-filter.ts';
 	import { GROUPS, type FinishedSort } from '#lib/queue.svelte.ts';
-	import { formatRate } from '#lib/queue-format.ts';
 
 	const queue = events.queue;
 
-	/** The page's graph spans five minutes of one sample a second. */
-	const SLOTS = 300;
 	/** Where this browser remembers the Finished group's order. */
 	const FINISHED_SORT_KEY = 'fmd2r.queue.finishedSort';
 
@@ -141,15 +137,6 @@
 		</div>
 	</div>
 
-	{#if queue.active.length > 0}
-		<section class="speed" aria-label="Download speed">
-			<b class="num rate">{formatRate(queue.rate)}</b>
-			<div class="speed-graph">
-				<SpeedGraph samples={queue.history} slots={SLOTS} label="Download speed, last 5 minutes" />
-			</div>
-		</section>
-	{/if}
-
 	<div class="filters" role="search" aria-label="Filter tasks">
 		<input
 			class="input text"
@@ -265,22 +252,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--sp-2);
-	}
-	.speed {
-		display: flex;
-		align-items: center;
-		gap: var(--sp-5);
-	}
-	.rate {
-		flex: none;
-		/* Holds still while the digits change. */
-		min-width: 5.5em;
-		font: 700 var(--fs-xl) / 1.2 var(--f-display);
-	}
-	.speed-graph {
-		flex: 1;
-		min-width: 0;
-		height: 48px;
 	}
 	.filters {
 		display: flex;

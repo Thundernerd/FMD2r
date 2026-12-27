@@ -31,12 +31,7 @@
 			.listInbox()
 			.then((inbox) => events.seed({ inbox }))
 			.catch(() => {});
-		// One speed sample a second for the dock's and the Queue page's graphs.
-		const sampling = setInterval(() => events.queue.sample(), 1000);
-		return () => {
-			clearInterval(sampling);
-			events.stop();
-		};
+		return () => events.stop();
 	});
 
 	$effect(() => {

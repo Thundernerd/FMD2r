@@ -96,6 +96,14 @@
 	--bottom-nav-h: 62px;
 	--safe-bottom: env(safe-area-inset-bottom, 0px);
 	--safe-top: env(safe-area-inset-top, 0px);
+	/* The sticky top bar on phones, for what sticks or scrolls below it. */
+	--top-bar-h: 53px;
+}
+/* Narrow phones: the URL field has a line of its own (TopNav.svelte). */
+@media (max-width: 560px) {
+	:root {
+		--top-bar-h: 93px;
+	}
 }
 
 /* Dark follows the OS unless `data-theme` picks one. */

@@ -47,7 +47,7 @@ A mock-mode build goes to `.svelte-kit/build-mock/`, never to `build/`, so it ca
 - `../openapi.json` is the server contract, generated from fmd-server with utoipa: `scripts/export-openapi.sh` writes it (the server also serves it at `/api/openapi.json`). Re-export it whenever an endpoint changes, run `npm run gen:api`, and commit both the document and the regenerated `src/lib/api/schema.d.ts`. Don't hand-write request or response types.
 - `src/lib/api/client.ts` wraps the generated `openapi-fetch` client behind the `Api` interface that pages use.
 - `src/lib/events.svelte.ts` holds live state from the SSE stream (`task.*`, `inbox.new`, `job.state`, `log` frames) and reconnects with exponential backoff (1 s doubling to 30 s).
-- `src/lib/queue.svelte.ts` is the download queue the Queue page and the queue dock share: the task list from `GET /api/tasks`, patched by `task.progress`/`task.status` frames and refetched (debounced) when a frame mentions an unknown task, the order changes, or the stream reconnects. It also groups and filters the tasks and keeps the speed history for the graphs.
+- `src/lib/queue.svelte.ts` is the download queue the Queue page and the queue dock share: the task list from `GET /api/tasks`, patched by `task.progress`/`task.status` frames and refetched (debounced) when a frame mentions an unknown task, the order changes, or the stream reconnects. It also groups and filters the tasks.
 - `src/lib/app.ts` wires both to the real server or to the mock.
 
 ## Imports

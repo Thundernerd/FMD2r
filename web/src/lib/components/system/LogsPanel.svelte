@@ -319,7 +319,7 @@
 	/* Phones: drop the target column so the message keeps some room. */
 	@media (min-width: 861px) {
 		.scroller {
-			height: calc(100dvh - 270px);
+			height: calc(100dvh - 217px - var(--top-bar-h));
 		}
 	}
 	@media (max-width: 600px) {

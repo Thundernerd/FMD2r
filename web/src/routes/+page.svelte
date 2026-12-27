@@ -908,13 +908,12 @@
 		color: var(--bad);
 	}
 	@media (max-width: 860px) {
-		/* The selects share a line under the search box. */
+		/* The selects go under the search box, each wide enough for its longest option. */
 		.search {
 			flex-basis: 100%;
 		}
 		.toolbar select {
-			flex: 1 1 0;
-			min-width: 0;
+			flex: 1 1 auto;
 		}
 		.grid {
 			grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));

@@ -105,6 +105,26 @@
 		gap: var(--sp-3);
 	}
 
+	/* Narrow phones: beside the name, the Inbox and Log out the URL field would cut off its
+	   placeholder, so it takes the line below them. `--top-bar-h` (tokens.css) follows this. */
+	@media (max-width: 560px) {
+		.top {
+			flex-wrap: wrap;
+			row-gap: var(--sp-2);
+		}
+		.brand {
+			margin-right: auto;
+		}
+		.actions {
+			display: contents;
+		}
+		.actions > :global(form) {
+			order: 1;
+			flex: 1 0 100%;
+			max-width: none;
+		}
+	}
+
 	/* Desktop: the nav sits in the top bar as text. */
 	@media (min-width: 861px) {
 		.top {
