@@ -253,6 +253,10 @@
 		flex: none;
 		color: var(--muted);
 	}
+	.status-stopped .state,
+	.status-disabled .state {
+		color: var(--idle);
+	}
 	.status-failed .state {
 		color: var(--bad);
 		font-weight: 600;

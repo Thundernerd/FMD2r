@@ -17,6 +17,26 @@ const HARD_CODED: [string, RegExp][] = [
 	['an hsl() colour with a literal tone', /\bhsla?\s*\((?:[^()]|\([^()]*\))*?\d%/gi]
 ];
 
+/** The token names, which `custom.css` files rely on (the root README calls them the stable API):
+ * add to this list, but don't rename or remove any. */
+const NAMES = `
+	--text-scale --bg --surface --surface-2 --line --fg
+	--muted --ok --warn --bad --idle --ok-soft
+	--warn-soft --bad-soft --idle-soft --edge --shadow --scrim
+	--on-cover --on-cover-shadow --cover-tone-top --cover-tone-bottom --cover-placeholder --f-display
+	--f-body --f-mono --fs-xs --fs-sm --fs-ui --fs-card
+	--fs-md --fs-search --fs-lg --fs-xl --fs-title --fs-h2
+	--fs-h1 --fs-hero --lh --sp-1 --sp-2 --sp-3
+	--sp-4 --sp-5 --sp-6 --r --r-lg --r-xl
+	--r-pill --focus-w --page-max --bottom-nav-h --safe-bottom --safe-top
+	--accent --accent-fg --accent-soft
+`
+	.trim()
+	.split(/\s+/);
+
+/** Tokens kept for the files that set them, though nothing in the app uses them now. */
+const UNUSED = ['--on-cover', '--on-cover-shadow'];
+
 function styled(dir: string): string[] {
 	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		const path = join(dir, entry.name);
@@ -48,5 +68,17 @@ describe('style tokens', () => {
 			[...text.matchAll(re)].map((m) => `${what}: ${m[0]}`)
 		);
 		expect(found).toEqual([]);
+	});
+
+	it('keep their names', () => {
+		const root = css(TOKENS).replace(/\/\*[\s\S]*?\*\//g, '');
+		const defined = new Set([...root.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+		expect([...defined].sort()).toEqual([...NAMES].sort());
+	});
+
+	it('all have an effect', () => {
+		const text = [TOKENS, ...files].map((file) => readFileSync(join(SRC, file), 'utf8')).join('\n');
+		const used = new Set([...text.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
+		expect(NAMES.filter((name) => !used.has(name))).toEqual(UNUSED);
 	});
 });

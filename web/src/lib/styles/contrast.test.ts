@@ -116,6 +116,9 @@ const PAIRS: [fg: string, bg: string][] = [
 	['--fg', '--bg'],
 	['--fg', '--surface'],
 	['--muted', '--surface'],
+	['--idle', '--surface'],
+	['--idle', '--bg'],
+	['--idle', '--idle-soft'],
 	['--accent-fg', '--accent']
 ];
 

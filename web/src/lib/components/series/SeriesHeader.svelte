@@ -223,7 +223,7 @@
 			{/if}
 			<div>
 				<dt class="label">Status</dt>
-				<dd>{STATUS[series.status]}</dd>
+				<dd class:idle={series.status === 'unknown'}>{STATUS[series.status]}</dd>
 			</div>
 			<div>
 				<dt class="label">Chapters</dt>
@@ -307,7 +307,9 @@
 		{/if}
 		<div class="actions">
 			{#if series.in_library}
-				<span class="in-library">{paused ? 'In library, checking paused' : 'In library'}</span>
+				<span class="in-library" class:idle={paused}
+					>{paused ? 'In library, checking paused' : 'In library'}</span
+				>
 				{#if favorite}
 					<button class="btn" type="button" disabled={pausing} onclick={togglePaused}>
 						{paused ? 'Resume checking' : 'Pause checking'}
@@ -476,6 +478,10 @@
 		align-self: center;
 		margin-right: var(--sp-2);
 		font-weight: 600;
+	}
+	/* A neutral status: unknown, or not checked for new chapters. */
+	.idle {
+		color: var(--idle);
 	}
 	@media (max-width: 860px) {
 		.hero {

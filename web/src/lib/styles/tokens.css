@@ -26,7 +26,7 @@
 	--ok: light-dark(#2b7a45, #5cc27e);
 	--warn: light-dark(#a86a12, #e0a647);
 	--bad: light-dark(#b8352a, #f07a6e);
-	--idle: light-dark(#7a8790, #8c9aa0);
+	--idle: light-dark(#59666e, #8c9aa0);
 	--ok-soft: light-dark(#dcefe2, #1b3324);
 	--warn-soft: light-dark(#f6e9d2, #3a2c14);
 	--bad-soft: light-dark(#f6dcd8, #3d1f1c);
@@ -42,7 +42,8 @@
 		0 8px 24px light-dark(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35));
 	/* Dims the page behind a dialog or drawer. */
 	--scrim: light-dark(rgba(5, 15, 18, 0.45), rgba(5, 15, 18, 0.45));
-	/* Text drawn over a cover image, and the stand-in for a missing cover. */
+	/* Text drawn over a cover image. Nothing draws any now; kept for the `custom.css` files that set
+	 * them. */
 	--on-cover: light-dark(#ffffff, #ffffff);
 	--on-cover-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4));
 	/* A missing cover in a grid is a plain tile in the series' own hue (`--h`), at these saturations

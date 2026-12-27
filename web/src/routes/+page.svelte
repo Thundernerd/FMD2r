@@ -889,10 +889,11 @@
 		right: auto;
 		bottom: 6px;
 		left: 6px;
-		background: var(--surface);
-		color: var(--fg);
+		background: var(--idle-soft);
+		color: var(--idle);
 	}
 	.badge.failing {
+		background: var(--surface);
 		color: var(--bad);
 	}
 	.t {
