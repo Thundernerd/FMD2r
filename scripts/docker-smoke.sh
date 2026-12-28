@@ -19,7 +19,9 @@ fail() {
 cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
-docker run -d --name "$name" -p 127.0.0.1::8080 "$image" >/dev/null
+# Without module updates: the server syncs /data/lua with upstream as it starts, and `module init`
+# below would load a half-synced tree instead of the bundled one.
+docker run -d --name "$name" -p 127.0.0.1::8080 -e FMD2R_NO_MODULE_UPDATES=true "$image" >/dev/null
 port=$(docker port "$name" 8080/tcp | head -n1 | sed 's/.*://')
 base=http://127.0.0.1:$port
 
